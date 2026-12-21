@@ -1,0 +1,224 @@
+<title>Andijon Toshkent taksi</title>
+<meta name="claude:search" content="Andijon va Toshkent oralig'idagi taksiga buyurtma berish uchun Telegram mini-ilova. Yo'nalishni almashtirish, tuman, kun va vaqt, yo'lovchilar soni, Ekonom yoki Komfort tarif va butun mashina tanlanadi, pastda umumiy narx ko'rinadi. Telefon uchun mo'ljallangan, qorong'i va yorug' mavzu.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js" onerror="void 0"></script>
+<style>
+/* Tartib: yuqorida marshrut kartasi, pastda 4 ta bosqich, eng pastda doimiy narx paneli. */
+:root{--bg:#eef1f5;--surface:#fff;--ink:#0e1620;--muted:#5a6676;--line:#dfe4ea;--accent:#f6b400;--accent-ink:#201700;--accent-soft:#fff3cc;--ok:#18965d;--danger:#d23b3b;--shadow:0 1px 2px rgba(14,22,32,.06),0 8px 24px rgba(14,22,32,.06);--head:"Space Grotesk","Inter",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0f16;--surface:#131b26;--ink:#edf1f6;--muted:#97a3b3;--line:#233043;--accent:#ffc21a;--accent-ink:#1d1500;--accent-soft:#2c2406;--ok:#3bd08a;--danger:#ff6b6b;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0f16;--surface:#131b26;--ink:#edf1f6;--muted:#97a3b3;--line:#233043;--accent:#ffc21a;--accent-ink:#1d1500;--accent-soft:#2c2406;--ok:#3bd08a;--danger:#ff6b6b;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);padding-block:14px 150px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+h2{font:700 17px/1.2 var(--head);margin:0}
+.card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:16px}
+.sec-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.num{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--surface);font:700 12px/24px var(--head);text-align:center;flex:none}
+.sec-h small{margin-left:auto;color:var(--muted);font-size:12.5px;text-align:right}
+/* marshrut kartasi */
+.route{padding:18px 16px 16px}
+.route-top{display:flex;align-items:center;gap:8px}
+.city{flex:1;min-width:0}
+.city small{display:block;color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.city b{display:block;font:700 26px/1.1 var(--head);margin-top:2px;overflow-wrap:anywhere}
+.city.to{text-align:right}
+.swap{flex:none;width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;transition:transform .35s cubic-bezier(.3,1.4,.5,1);box-shadow:0 4px 14px rgba(246,180,0,.35)}
+.swap:active{transform:scale(.92)}
+.swap svg{width:22px;height:22px;transition:transform .35s}
+.swap.flip svg{transform:rotate(180deg)}
+.road{position:relative;height:30px;margin:14px 6px 2px}
+.road::before{content:"";position:absolute;left:6px;right:6px;top:14px;border-top:2px dashed var(--line)}
+.road i{position:absolute;top:9px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:3px solid var(--ink)}
+.road i:first-child{left:0}.road i:nth-child(2){right:0;background:var(--accent);border-color:var(--accent)}
+.car{position:absolute;left:50%;top:0;transform:translateX(-50%);width:44px;height:30px;transition:left .5s}
+.car svg{width:44px;height:30px;display:block}
+.route.rev .car{transform:translateX(-50%) scaleX(-1)}
+.road-cap{display:flex;justify-content:space-between;color:var(--muted);font-size:12.5px;margin-top:6px}
+/* chiplar */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 14px;border-radius:999px;background:var(--bg);border:1.5px solid transparent;font-weight:500;transition:.15s}
+.chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);font-weight:600}
+.chip:disabled{opacity:.35;cursor:default}
+/* sana */
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.day{padding:10px 4px;border-radius:14px;background:var(--bg);border:1.5px solid transparent;text-align:center}
+.day small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.day b{display:block;font:700 22px/1.2 var(--head)}
+.day span{display:block;font-size:12px;color:var(--muted)}
+.day[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.times{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;margin-top:2px;scrollbar-width:none;scroll-snap-type:x proximity}
+.times::-webkit-scrollbar{display:none}
+.times .chip{flex:none;scroll-snap-align:start;font-variant-numeric:tabular-nums}
+.fields{display:grid;gap:10px}
+.fields input{font:500 16px var(--body);color:var(--ink);background:var(--bg);border:1.5px solid transparent;border-radius:14px;padding:13px 14px;width:100%}
+.fields input:focus{outline:none;border-color:var(--accent)}
+.custom{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--muted);font-size:13.5px}
+.custom input{font:600 16px var(--body);color:var(--ink);background:var(--bg);border:1.5px solid transparent;border-radius:12px;padding:8px 10px;font-variant-numeric:tabular-nums}
+.custom input:focus{outline:none;border-color:var(--accent)}
+/* yo'lovchilar */
+.pax{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.step{display:flex;align-items:center;gap:14px}
+.step button{width:44px;height:44px;border-radius:50%;background:var(--bg);font:600 22px/1 var(--head);display:grid;place-items:center}
+.step button:disabled{opacity:.3}
+.step output{font:700 30px/1 var(--head);min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
+.seats{display:flex;gap:6px}
+.seat{width:30px;height:36px;border-radius:9px 9px 6px 6px;background:var(--line);transition:.2s;position:relative}
+.seat::after{content:"";position:absolute;left:5px;right:5px;bottom:4px;height:6px;border-radius:3px;background:rgba(0,0,0,.12)}
+.seat.on{background:var(--accent)}
+.whole{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--bg);width:100%;text-align:left;border:1.5px solid transparent}
+.whole[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.whole b{display:block;font-weight:600}
+.whole span{color:var(--muted);font-size:13px}
+.tg{margin-left:auto;flex:none;width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;transition:.2s}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.whole[aria-pressed=true] .tg{background:var(--accent)}
+.whole[aria-pressed=true] .tg::after{transform:translateX(18px)}
+/* tarif */
+.tars{display:grid;gap:10px}
+.tar{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;padding:14px;border-radius:16px;background:var(--bg);border:1.5px solid transparent}
+.tar[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.tar b{font:700 17px var(--head)}
+.tar .pr{grid-row:1/3;grid-column:2;align-self:center;text-align:right;font:700 18px var(--head);font-variant-numeric:tabular-nums}
+.tar .pr small{display:block;font:400 12px var(--body);color:var(--muted)}
+.tar span{color:var(--muted);font-size:13px}
+/* pastki panel */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 28px rgba(0,0,0,.08);padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.bar-in{max-width:480px;margin:0 auto}
+.sum{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:10px}
+.sum p{margin:0;color:var(--muted);font-size:13px;min-width:0;overflow-wrap:anywhere}
+.sum p b{color:var(--ink);font-weight:600}
+.total{font:700 24px/1 var(--head);white-space:nowrap;font-variant-numeric:tabular-nums}
+.total small{font:500 13px var(--body);color:var(--muted)}
+.cta{width:100%;padding:15px;border-radius:16px;background:var(--accent);color:var(--accent-ink);font:700 16px var(--head);transition:.15s}
+.cta:disabled{background:var(--line);color:var(--muted)}
+.cta:active:not(:disabled){transform:scale(.98)}
+.note{color:var(--muted);font-size:12.5px;text-align:center;margin:2px 0 0}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(5,10,16,.55);display:none;align-items:flex-end;justify-content:center}
+.sheet.show{display:flex}
+.sheet .box{background:var(--surface);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px))}
+.sheet pre{background:var(--bg);border-radius:12px;padding:10px;font-size:12px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div class="wrap" id="app"></div>
+<div class="bar"><div class="bar-in">
+  <div class="sum"><p id="sumtxt"></p><div class="total" id="total"></div></div>
+  <button class="cta" id="cta" type="button"></button>
+  <p class="note" id="note"></p>
+</div></div>
+<div class="sheet" id="sheet"><div class="box">
+  <h2>Demo rejim</h2>
+  <p style="color:var(--muted)">Telegram ichida bu tugma buyurtmani botga yuboradi. Bu yerda faqat ko'rinishi sinab ko'riladi. Botga ketadigan ma'lumot:</p>
+  <pre id="payload"></pre>
+  <button class="cta" id="close" type="button">Yopish</button>
+</div></div>
+<script>
+(function(){
+var tg=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData!==undefined&&window.Telegram.WebApp.platform!=="unknown"?window.Telegram.WebApp:null;
+if(tg){try{tg.ready();tg.expand();if(tg.colorScheme)document.documentElement.setAttribute("data-theme",tg.colorScheme)}catch(e){}}
+var P=new URLSearchParams(location.search);
+function num(k,d){var v=parseInt(P.get(k),10);return v>0?v:d}
+var PRICE={E:num("pe",230000),K:num("pk",300000),E4:num("e4",920000),K4:num("k4",1200000),K6:num("k6",1800000)};
+var TEL=P.get("mode")==="tel";
+var OFFICE=P.get("o")||"+998 93 999 22 05";
+var DIST={A:["Andijon shahri","Andijon tumani","Asaka","Baliqchi","Bo'z","Buloqboshi","Izboskan","Jalaquduq","Xo'jaobod","Qo'rg'ontepa","Marhamat","Oltinko'l","Paxtaobod","Shahrixon","Ulug'nor","Xonobod shahri"],
+T:["Bektemir","Chilonzor","Mirobod","Mirzo Ulug'bek","Olmazor","Sergeli","Shayxontohur","Uchtepa","Yakkasaroy","Yashnobod","Yunusobod","Yangihayot"]};
+var WD=["Yak","Dush","Sesh","Chor","Pay","Jum","Shan"],MN=["yan","fev","mar","apr","may","iyun","iyul","avg","sen","okt","noy","dek"];
+var S={dir:"AT",dist:null,day:null,time:null,seats:2,whole:false,tar:null,tarx:null,pname:"",pphone:""};
+function money(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")}
+function $(i){return document.getElementById(i)}
+function h(t,a,c){var e=document.createElement(t);for(var k in a||{}){if(a[k]===null)continue;if(k==="class")e.className=a[k];else e.setAttribute(k,a[k])}if(c!=null)e.innerHTML=c;return e}
+var CAR='<svg viewBox="0 0 44 30" fill="none"><path d="M5 20l3-8c.6-1.6 2-2.6 3.7-2.6h13.2c1.2 0 2.3.5 3.1 1.4L33 15l5 1.6c1.2.4 2 1.5 2 2.8V22c0 .6-.4 1-1 1h-2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 23H3.5c-.5 0-1-.4-1-1v-2.6c0-1 .6-1.9 1.600-2.200L8 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="23.500" r="3.200" fill="var(--surface)" stroke="currentColor" stroke-width="2"/><circle cx="31" cy="23.500" r="3.200" fill="var(--surface)" stroke="currentColor" stroke-width="2"/><path d="M16 23h12" stroke="currentColor" stroke-width="2"/></svg>';
+var SWAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg>';
+function nowLocal(){var d=new Date();return d}
+function dayObj(i){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);return d}
+function slots(){var a=[];for(var m=5*60;m<=23*60;m+=30)a.push(m);return a}
+function fmtT(m){return ("0"+Math.floor(m/60)).slice(-2)+":"+("0"+m%60).slice(-2)}
+function tmin(s){var p=s.split(":");return +p[0]*60+ +p[1]}
+function tooEarly(day,m){if(day!==0)return false;var n=nowLocal();return m<n.getHours()*60+n.getMinutes()+15}
+function render(){
+var app=$("app");app.innerHTML="";
+var from=S.dir==="AT"?"Andijon":"Toshkent",to=S.dir==="AT"?"Toshkent":"Andijon";
+var r=h("section",{class:"card route"+(S.dir==="TA"?" rev":"")});
+r.innerHTML='<div class="route-top"><div class="city"><small>Qayerdan</small><b>'+from+'</b></div><button class="swap'+(S.dir==="TA"?" flip":"")+'" id="swap" type="button" aria-label="Yo\'nalishni almashtirish">'+SWAP+'</button><div class="city to"><small>Qayerga</small><b>'+to+'</b></div></div><div class="road"><i></i><i></i><div class="car" style="color:var(--ink)">'+CAR+'</div></div><div class="road-cap"><span>Tumandan olib ketamiz</span><span>Taxminan 4–5 soat</span></div>';
+app.appendChild(r);
+if(TEL){var cp=h("section",{class:"card"});cp.innerHTML='<div class="sec-h"><h2>Yo\'lovchi (telefon orqali)</h2></div><div class="fields"><input id="pn" type="text" placeholder="Ismi" autocomplete="off" value="'+S.pname.replace(/"/g,"&quot;")+'"><input id="pp" type="tel" inputmode="tel" placeholder="+998 90 123 45 67" autocomplete="off" value="'+S.pphone.replace(/"/g,"&quot;")+'"></div>';app.insertBefore(cp,r.nextSibling)}
+// 1 tuman
+var c1=h("section",{class:"card"});
+c1.innerHTML='<div class="sec-h"><span class="num">1</span><h2>Qaysi tumandan ketasiz?</h2><small>'+from+'</small></div>';
+var ch=h("div",{class:"chips"});
+DIST[S.dir==="AT"?"A":"T"].forEach(function(n){var b=h("button",{class:"chip",type:"button","aria-pressed":S.dist===n,"data-dist":n},n);ch.appendChild(b)});
+c1.appendChild(ch);app.appendChild(c1);
+// 2 vaqt
+var c2=h("section",{class:"card"});
+c2.innerHTML='<div class="sec-h"><span class="num">2</span><h2>Qachon ketasiz?</h2></div>';
+var dg=h("div",{class:"days"});
+["Bugun","Ertaga","Indinga"].forEach(function(nm,i){var d=dayObj(i);dg.appendChild(h("button",{class:"day",type:"button","aria-pressed":S.day===i,"data-day":i},"<small>"+nm+"</small><b>"+d.getDate()+"</b><span>"+WD[d.getDay()]+", "+MN[d.getMonth()]+"</span>"))});
+c2.appendChild(dg);
+var tm=h("div",{class:"times"});
+slots().forEach(function(m){var t=fmtT(m);var dis=S.day===null?false:tooEarly(S.day,m);tm.appendChild(h("button",{class:"chip",type:"button","aria-pressed":S.time===t,"data-time":t,disabled:dis?"":null},t))});
+c2.appendChild(tm);
+c2.appendChild(h("label",{class:"custom"},'Boshqa vaqt: <input type="time" id="ctime" value="'+(S.time||"")+'">'));
+app.appendChild(c2);
+// 3 odam
+var c3=h("section",{class:"card"});
+c3.innerHTML='<div class="sec-h"><span class="num">3</span><h2>Necha kishi?</h2></div>';
+var seats="";for(var i=1;i<=4;i++)seats+='<span class="seat'+(S.whole||i<=S.seats?" on":"")+'"></span>';
+c3.appendChild(h("div",{class:"pax"},'<div class="step"><button type="button" id="minus"'+(S.whole||S.seats<=1?" disabled":"")+' aria-label="Kamaytirish">−</button><output>'+(S.whole?"Hammasi":S.seats)+'</output><button type="button" id="plus"'+(S.whole||S.seats>=4?" disabled":"")+' aria-label="Ko\'paytirish">+</button></div><div class="seats">'+seats+'</div>'));
+c3.appendChild(h("button",{class:"whole",type:"button","aria-pressed":S.whole,id:"whole"},'<div><b>Butun mashina</b><span>Hamma o\'rin faqat sizniki</span></div><i class="tg"></i>'));
+app.appendChild(c3);
+// 4 tarif
+var c4=h("section",{class:"card"});
+c4.innerHTML='<div class="sec-h"><span class="num">4</span><h2>Tarifni tanlang</h2></div>';
+var tg4=h("div",{class:"tars"});
+function tcard(key,title,desc,price,unit){return h("button",{class:"tar",type:"button","aria-pressed":S.whole?S.tarx===key:S.tar===key,"data-tar":key},"<b>"+title+"</b><span>"+desc+'</span><div class="pr">'+money(price)+"<small>"+unit+"</small></div>")}
+if(S.whole){
+tg4.appendChild(tcard("E4","Ekonom · 4 o'rin","Nexia 3, Cobalt, Gentra, Onix",PRICE.E4,"so'm"));
+tg4.appendChild(tcard("K4","Komfort · 4 o'rin","Tracker, Malibu 2",PRICE.K4,"so'm"));
+tg4.appendChild(tcard("K6","Komfort · 6 o'rin","Orlando, Staria, Carnival, BYD",PRICE.K6,"so'm"));
+}else{
+tg4.appendChild(tcard("E","Ekonom","Nexia 3, Cobalt, Gentra, Onix",PRICE.E*S.seats,S.seats>1?money(PRICE.E)+" × "+S.seats:"bir kishi"));
+tg4.appendChild(tcard("K","Komfort","Tracker, Malibu 2, Orlando, Staria, Carnival, BYD",PRICE.K*S.seats,S.seats>1?money(PRICE.K)+" × "+S.seats:"bir kishi"));
+}
+c4.appendChild(tg4);app.appendChild(c4);
+bar();
+}
+function price(){if(S.whole)return S.tarx?PRICE[S.tarx]:0;return S.tar?PRICE[S.tar]*S.seats:0}
+function missing(){if(TEL&&!S.pname.trim())return "Yo'lovchi ismini yozing";if(TEL&&S.pphone.replace(/\D/g,"").length<9)return "Telefon raqamini yozing";if(!S.dist)return "Tumanni tanlang";if(S.day===null)return "Kunni tanlang";if(!S.time)return "Vaqtni tanlang";if(S.whole?!S.tarx:!S.tar)return "Tarifni tanlang";return ""}
+function bar(){
+var m=missing(),p=price(),from=S.dir==="AT"?"Andijon":"Toshkent",to=S.dir==="AT"?"Toshkent":"Andijon";
+var dl=S.day===null?"":["bugun","ertaga","indinga"][S.day];
+$("sumtxt").innerHTML="<b>"+(S.dist||from)+" → "+to+"</b><br>"+(dl&&S.time?dl+", "+S.time:"Kun va vaqt tanlanmagan")+" · "+(S.whole?"butun mashina":S.seats+" kishi");
+$("total").innerHTML=p?money(p)+" <small>so'm</small>":"<small>Narx tarifdan keyin</small>";
+var b=$("cta");b.disabled=!!m;b.textContent=m||"Buyurtma berish";
+$("note").textContent=m?"":(TEL?"Bosh admin tasdiqlagach haydovchi qidiriladi.":"Operator tasdiqlagach haydovchi qidiriladi. Ofis: "+OFFICE);
+}
+function buzz(){try{tg&&tg.HapticFeedback&&tg.HapticFeedback.selectionChanged()}catch(e){}}
+$("app").addEventListener("click",function(e){
+var t=e.target.closest("button");if(!t)return;buzz();
+if(t.id==="swap"){S.dir=S.dir==="AT"?"TA":"AT";S.dist=null}
+else if(t.dataset.dist)S.dist=t.dataset.dist;
+else if(t.dataset.day!==undefined){S.day=+t.dataset.day;if(S.time&&tooEarly(S.day,tmin(S.time)))S.time=null}
+else if(t.dataset.time)S.time=t.dataset.time;
+else if(t.id==="plus"){S.seats=Math.min(4,S.seats+1)}
+else if(t.id==="minus"){S.seats=Math.max(1,S.seats-1)}
+else if(t.id==="whole"){S.whole=!S.whole;S.tar=null;S.tarx=null}
+else if(t.dataset.tar){if(S.whole)S.tarx=t.dataset.tar;else S.tar=t.dataset.tar}
+else return;
+var sc=window.scrollY;render();window.scrollTo(0,sc);
+});
+$("app").addEventListener("input",function(e){if(e.target.id==="pn"){S.pname=e.target.value;bar()}if(e.target.id==="pp"){S.pphone=e.target.value;bar()}});
+$("app").addEventListener("change",function(e){if(e.target.id==="ctime"&&e.target.value){var v=e.target.value;if(S.day!==null&&tooEarly(S.day,tmin(v))){e.target.value="";return}S.time=v;var sc=window.scrollY;render();window.scrollTo(0,sc)}});
+$("cta").addEventListener("click",function(){
+if(missing())return;
+var data={v:1,dir:S.dir,dist:S.dist,day:S.day,time:S.time,seats:S.seats,whole:S.whole,tar:S.whole?S.tarx[0]:S.tar,tarx:S.whole?S.tarx:null};
+if(TEL){data.act="tel";data.pname=S.pname.trim();data.pphone=S.pphone}
+if(tg){try{tg.HapticFeedback.notificationOccurred("success")}catch(e){}tg.sendData(JSON.stringify(data))}
+else{$("payload").textContent=JSON.stringify(data,null,2);$("sheet").classList.add("show")}
+});
+$("close").addEventListener("click",function(){$("sheet").classList.remove("show")});
+render();
+})();
+</script>

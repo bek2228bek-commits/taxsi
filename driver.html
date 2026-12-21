@@ -1,0 +1,174 @@
+<title>Haydovchi ilovasi</title>
+<meta name="claude:search" content="Andijon–Toshkent taksi haydovchilari uchun Telegram mini-ilova. Navbatga turish, hududlarni tanlash, safarni boshlash va tugatish, reyting va abonement muddati. Telefon uchun mo'ljallangan, qorong'i va yorug' mavzu.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js" onerror="void 0"></script>
+<style>
+:root{--bg:#eef1f5;--surface:#fff;--ink:#0e1620;--muted:#5a6676;--line:#dfe4ea;--accent:#f6b400;--accent-ink:#201700;--accent-soft:#fff3cc;--ok:#18965d;--ok-soft:#dff5ea;--warn:#b86e00;--warn-soft:#fff0d6;--danger:#d23b3b;--danger-soft:#fde4e4;--shadow:0 1px 2px rgba(14,22,32,.06),0 8px 24px rgba(14,22,32,.06);--head:"Space Grotesk","Inter",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0f16;--surface:#131b26;--ink:#edf1f6;--muted:#97a3b3;--line:#233043;--accent:#ffc21a;--accent-ink:#1d1500;--accent-soft:#2c2406;--ok:#3bd08a;--ok-soft:#10301f;--warn:#ffb84d;--warn-soft:#33260b;--danger:#ff7b7b;--danger-soft:#3a1717;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0f16;--surface:#131b26;--ink:#edf1f6;--muted:#97a3b3;--line:#233043;--accent:#ffc21a;--accent-ink:#1d1500;--accent-soft:#2c2406;--ok:#3bd08a;--ok-soft:#10301f;--warn:#ffb84d;--warn-soft:#33260b;--danger:#ff7b7b;--danger-soft:#3a1717;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);padding-block:14px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+h1,h2,h3{font-family:var(--head);margin:0}
+h2{font-size:17px;line-height:1.2}
+.card{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:16px}
+.sec-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sec-h small{margin-left:auto;color:var(--muted);font-size:12.5px;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 14px;border-radius:999px;background:var(--bg);border:1.5px solid transparent;font-weight:500;transition:.15s}
+.chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.chip:disabled{opacity:.35}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:600}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.no{background:var(--danger-soft);color:var(--danger)}.pill.mute{background:var(--bg);color:var(--muted)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border-radius:14px;padding:5px}
+.seg button{padding:10px;border-radius:10px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.seg button:disabled{opacity:.4}
+.bar{position:fixed;left:0;right:0;bottom:64px;z-index:5;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 28px rgba(0,0,0,.08);padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+.bar-in{max-width:480px;margin:0 auto;display:grid;gap:8px}
+.cta{width:100%;padding:15px;border-radius:16px;background:var(--accent);color:var(--accent-ink);font:700 16px var(--head);transition:.15s}
+.cta:disabled{background:var(--line);color:var(--muted)}
+.cta:active:not(:disabled){transform:scale(.98)}
+.cta.ghost{background:var(--bg);color:var(--ink)}
+.link{color:var(--danger);font-weight:600;padding:8px;text-align:center}
+.note{color:var(--muted);font-size:12.5px;text-align:center;margin:0}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tabs-in{max-width:480px;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.tabs button{display:grid;justify-items:center;gap:2px;padding:7px 4px;border-radius:12px;color:var(--muted);font-size:12px;font-weight:600;position:relative}
+.tabs button svg{width:22px;height:22px}
+.tabs button[aria-selected=true]{color:var(--ink);background:var(--accent-soft)}
+.tabs .badge{position:absolute;top:2px;right:calc(50% - 22px);background:var(--danger);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 5px}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(5,10,16,.55);display:none;align-items:flex-end;justify-content:center}
+.sheet.show{display:flex}
+.sheet .box{background:var(--surface);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+.sheet p{margin:0;color:var(--muted)}
+.sheet pre{background:var(--bg);border-radius:12px;padding:10px;font-size:12px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.empty{text-align:center;color:var(--muted);padding:26px 12px}
+.empty svg{width:54px;height:54px;color:var(--line);margin-bottom:6px}
+.empty b{display:block;color:var(--ink);font:700 17px var(--head);margin-bottom:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.me{display:flex;align-items:center;gap:14px}
+.av{width:54px;height:54px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 20px var(--head);flex:none}
+.me b{display:block;font:700 19px/1.2 var(--head);overflow-wrap:anywhere}
+.me span{color:var(--muted);font-size:13.5px}
+.qlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.qlist span{background:var(--bg);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:500}
+.tools{display:flex;gap:16px;margin:10px 2px 0}
+.tools button{color:var(--muted);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.lock{display:flex;gap:10px;align-items:flex-start;background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:12px 14px;font-weight:500}
+.seats{display:flex;gap:7px;margin:12px 0 4px}
+.seat{flex:1;height:42px;border-radius:12px 12px 8px 8px;background:var(--line);position:relative;max-width:46px}
+.seat.on{background:var(--accent)}
+.seat::after{content:"";position:absolute;left:6px;right:6px;bottom:5px;height:7px;border-radius:4px;background:rgba(0,0,0,.12)}
+.big{font:700 34px/1 var(--head)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.meter{height:10px;border-radius:999px;background:var(--bg);overflow:hidden;margin:10px 0 6px}
+.meter i{display:block;height:100%;border-radius:999px;background:var(--ok)}
+.meter.warn i{background:var(--warn)}.meter.no i{background:var(--danger)}
+.ring{width:96px;height:96px;flex:none}
+.rate{display:flex;align-items:center;gap:16px}
+.rate p{margin:0;color:var(--muted);font-size:13px}
+.stale{color:var(--muted);font-size:12px;text-align:center}
+
+</style>
+<div class="wrap" id="app"></div>
+<div class="bar" id="qbar"><div class="bar-in"><button class="cta" id="qcta" type="button"></button><button class="link" id="qleave" type="button">Navbatdan chiqish</button></div></div>
+<div class="tabs"><div class="tabs-in" id="tabs"></div></div>
+<div id="sh"></div>
+
+<script>
+(function(){
+var tg=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData!==undefined&&window.Telegram.WebApp.platform!=="unknown"?window.Telegram.WebApp:null;
+if(tg){try{tg.ready();tg.expand();if(tg.colorScheme)document.documentElement.setAttribute("data-theme",tg.colorScheme)}catch(e){}}
+var P=new URLSearchParams(location.search);
+function num(k,d){var v=parseInt(P.get(k),10);return isNaN(v)?d:v}
+function str(k,d){var v=P.get(k);return v===null||v===""?d:v}
+function money(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")}
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function buzz(){try{tg&&tg.HapticFeedback&&tg.HapticFeedback.selectionChanged()}catch(e){}}
+function sendOut(data){
+if(tg){try{tg.HapticFeedback.notificationOccurred("success")}catch(e){}tg.sendData(JSON.stringify(data))}
+else{$("payload").textContent=JSON.stringify(data,null,2);$("demo").classList.add("show")}
+}
+function ask(title,text,okLabel,onOk,danger){
+$("cq-t").textContent=title;$("cq-p").textContent=text;var b=$("cq-ok");b.textContent=okLabel;b.style.background=danger?"var(--danger)":"var(--accent)";b.style.color=danger?"#fff":"var(--accent-ink)";
+$("confirm").classList.add("show");b.onclick=function(){$("confirm").classList.remove("show");onOk()};
+}
+function sheets(){return '<div class="sheet" id="confirm"><div class="box"><h2 id="cq-t"></h2><p id="cq-p"></p><button class="cta" id="cq-ok" type="button"></button><button class="cta ghost" type="button" onclick="document.getElementById(\'confirm\').classList.remove(\'show\')">Bekor qilish</button></div></div><div class="sheet" id="demo"><div class="box"><h2>Demo rejim</h2><p>Telegram ichida bu tugma buyruqni botga yuboradi. Bu yerda faqat ko\'rinishi sinab ko\'riladi. Botga ketadigan ma\'lumot:</p><pre id="payload"></pre><button class="cta" type="button" onclick="document.getElementById(\'demo\').classList.remove(\'show\')">Yopish</button></div></div>'}
+
+$("sh").innerHTML=sheets();
+var DIST={A:["Andijon shahri","Andijon tumani","Asaka","Baliqchi","Bo'z","Buloqboshi","Izboskan","Jalaquduq","Xo'jaobod","Qo'rg'ontepa","Marhamat","Oltinko'l","Paxtaobod","Shahrixon","Ulug'nor","Xonobod shahri"],
+T:["Bektemir","Chilonzor","Mirobod","Mirzo Ulug'bek","Olmazor","Sergeli","Shayxontohur","Uchtepa","Yakkasaroy","Yashnobod","Yunusobod","Yangihayot"]};
+var demo=!P.get("c");
+var D={code:str("c","H-0027"),name:str("n","Aziz Karimov"),days:num("d",12),rating:num("r",92),city:str("city","A"),q:(P.get("q")===null?(demo?"Asaka,Xo'jaobod":""):P.get("q")).split(",").filter(Boolean),
+car:str("car","Cobalt"),plate:str("pl","01 A 123 BC"),cap:num("cap",4),ts:num("ts",demo?1:0),used:num("u",demo?2:0),bl:num("bl",0),office:str("o","+998 93 999 22 05"),free:num("free",5)};
+var inQ=D.q.length>0;
+var S={tab:"queue",city:inQ?D.city:"A",sel:D.q.slice()};
+var locked=D.ts===2||D.bl===1||D.days<=0;
+var lockMsg=D.bl===1?"Hisobingiz to'xtatilgan. Ofisga murojaat qiling.":D.days<=0?"Abonement muddati tugagan. Navbatga turish uchun ofisga murojaat qiling.":D.ts===2?"Safar davom etmoqda. Yetib kelgach navbatga turasiz.":"";
+var TABS=[["queue","Navbat","queue"],["trip","Safar","trip"],["me","Profil","user"]];
+var IC={queue:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M12 7h9M12 17h9M12 12h6"/></svg>',trip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.5-5a2 2 0 011.900-1.400h7.200a2 2 0 011.900 1.400L19 16"/><path d="M3.500 16h17v3h-17z"/><circle cx="7.500" cy="19" r="0.500"/><circle cx="16.500" cy="19" r="0.500"/></svg>',user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.600-7 8-7s8 3 8 7"/></svg>'};
+function initials(n){return n.split(" ").slice(0,2).map(function(x){return x[0]||""}).join("").toUpperCase()}
+function render(){
+var a=$("app");var h="";
+if(S.tab==="queue")h=qView();else if(S.tab==="trip")h=tView();else h=pView();
+a.innerHTML=h;
+var t="";TABS.forEach(function(x){t+='<button type="button" aria-selected="'+(S.tab===x[0])+'" data-tab="'+x[0]+'">'+IC[x[2]]+x[1]+(x[0]==="trip"&&D.ts>0?'<span class="badge">1</span>':"")+'</button>'});
+$("tabs").innerHTML=t;
+var qb=$("qbar");qb.style.display=S.tab==="queue"&&!locked?"block":"none";
+var c=$("qcta"),n=S.sel.length;
+c.disabled=n===0;c.textContent=n===0?"Hududni tanlang":(inQ?"Navbatni yangilash":"Navbatga turish")+" · "+n+" hudud";
+$("qleave").style.display=inQ?"block":"none";
+document.body.style.paddingBottom=(S.tab==="queue"&&!locked?(inQ?218:166):96)+"px";
+}
+function qView(){
+var h='<section class="card"><div class="me"><div class="av">'+esc(initials(D.name))+'</div><div><b>'+esc(D.name)+'</b><span>'+esc(D.code)+' · '+esc(D.car)+'</span></div></div>';
+h+='<div style="margin-top:12px">'+(inQ?'<span class="pill ok"><i></i>Navbatdasiz · '+(D.city==="A"?"Andijon":"Toshkent")+' tomondan</span>':'<span class="pill mute"><i></i>Navbatda emassiz</span>')+'</div>';
+if(inQ)h+='<div class="qlist">'+D.q.map(function(x){return "<span>"+esc(x)+"</span>"}).join("")+"</div>";
+h+='</section>';
+if(locked){h+='<div class="lock"><span>⚠️</span><span>'+esc(lockMsg)+'</span></div>';return h}
+var other=S.city==="A"?"T":"A";
+h+='<section class="card"><div class="sec-h"><h2>Qaysi tomondan ishlaysiz?</h2></div><div class="seg"><button type="button" data-city="A" aria-pressed="'+(S.city==="A")+'"'+(inQ&&D.city!=="A"?" disabled":"")+'>Andijon</button><button type="button" data-city="T" aria-pressed="'+(S.city==="T")+'"'+(inQ&&D.city!=="T"?" disabled":"")+'>Toshkent</button></div>';
+if(inQ)h+='<p class="note" style="margin-top:8px;text-align:left">Boshqa shahardan turish uchun avval navbatdan chiqing.</p>';
+h+='</section><section class="card"><div class="sec-h"><h2>Hududlarni belgilang</h2><small>'+S.sel.length+' / '+DIST[S.city].length+'</small></div><div class="chips">';
+DIST[S.city].forEach(function(n){h+='<button class="chip" type="button" aria-pressed="'+(S.sel.indexOf(n)>=0)+'" data-d="'+esc(n)+'">'+esc(n)+'</button>'});
+h+='</div><div class="tools"><button type="button" data-all="1">Hammasini belgilash</button><button type="button" data-all="0">Tozalash</button></div><p class="note" style="margin-top:12px;text-align:left">Bir-biriga yaqin hududlarni tanlash yaxshi, majburiy emas. Tanlangan hududlardan buyurtma kelganda sizga taklif boradi.</p></section>';
+return h}
+function tView(){
+if(D.ts===0)return '<section class="card empty">'+IC.trip.replace('<svg','<svg style="width:54px;height:54px"')+'<b>Hozir faol safar yo\'q</b>Navbatga turing. Yo\'lovchi tasdiqlanganda botda taklif keladi.</section>';
+var s="";for(var i=1;i<=D.cap;i++)s+='<div class="seat'+(i<=D.used?" on":"")+'"></div>';
+var h='<section class="card"><div class="sec-h"><h2>Hozirgi safar</h2><small><span class="pill '+(D.ts===2?"ok":"warn")+'"><i></i>'+(D.ts===2?"Yo'lda":"Tayyorgarlik")+'</span></small></div><div class="big">'+D.used+" / "+D.cap+'<span style="font:500 15px var(--body);color:var(--muted)"> o\'rin band</span></div><div class="seats">'+s+'</div><p class="note" style="text-align:left">Yo\'lovchilar ismi va telefoni botdagi «🚗 Safarim» bo\'limida.</p></section>';
+h+='<section class="card" style="display:grid;gap:10px">'+(D.ts===1?'<button class="cta" id="go" type="button">🏁 Yo\'lga chiqdim</button><p class="note">Bosganingizda siz barcha navbatlardan chiqasiz va yo\'lovchilarga xabar boradi.</p>':'<button class="cta" id="fin" type="button">📍 Yetib keldik</button><p class="note">Yo\'lovchilardan «Yetib keldingizmi?» deb so\'raladi.</p>')+'</section>';
+return h}
+function pView(){
+var col=D.rating>=80?"var(--ok)":D.rating>=60?"var(--warn)":"var(--danger)";
+var C=2*Math.PI*40,off=C*(1-D.rating/100);
+var dcls=D.days<=3?"no":D.days<=7?"warn":"";var pct=Math.min(100,Math.round(D.days/30*100));
+var h='<section class="card"><div class="me"><div class="av">'+esc(initials(D.name))+'</div><div><b>'+esc(D.name)+'</b><span>'+esc(D.code)+'</span></div></div></section>';
+h+='<section class="card"><div class="rate"><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="50" cy="50" r="40" fill="none" stroke="'+col+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" font-family="Space Grotesk,Inter,sans-serif" font-weight="700" font-size="24" fill="var(--ink)">'+D.rating+'%</text></svg><div><h2>Reyting</h2><p>Yo\'lovchilar bahosi va qoidalarga amal qilishingiz asosida hisoblanadi.</p></div></div></section>';
+h+='<section class="card"><div class="sec-h"><h2>Abonement</h2><small><span class="pill '+(D.days<=0?"no":D.days<=7?"warn":"ok")+'"><i></i>'+(D.days<=0?"Tugagan":"Faol")+'</span></small></div><div class="big">'+D.days+'<span style="font:500 15px var(--body);color:var(--muted)"> kun qoldi</span></div><div class="meter '+dcls+'"><i style="width:'+pct+'%"></i></div><p class="note" style="text-align:left">To\'lov va uzaytirish uchun ofis: <b style="color:var(--ink)">'+esc(D.office)+'</b></p></section>';
+h+='<section class="card"><dl class="kv"><dt>Mashina</dt><dd>'+esc(D.car)+'</dd><dt>Davlat raqami</dt><dd>'+esc(D.plate)+'</dd><dt>Sig\'im</dt><dd>'+D.cap+' o\'rin</dd></dl></section>';
+h+='<p class="stale">Ma\'lumot ilova ochilgan paytdagi holat.</p>';
+return h}
+$("tabs").addEventListener("click",function(e){var b=e.target.closest("[data-tab]");if(b){buzz();S.tab=b.dataset.tab;render();window.scrollTo(0,0)}});
+$("app").addEventListener("click",function(e){
+var b=e.target.closest("button");if(!b)return;buzz();
+if(b.dataset.city){if(S.city!==b.dataset.city){S.city=b.dataset.city;S.sel=[]}}
+else if(b.dataset.d){var i=S.sel.indexOf(b.dataset.d);if(i>=0)S.sel.splice(i,1);else S.sel.push(b.dataset.d)}
+else if(b.dataset.all!==undefined){S.sel=b.dataset.all==="1"?DIST[S.city].slice():[]}
+else if(b.id==="go"){ask("Yo'lga chiqdingizmi?","Siz barcha navbatlardan chiqasiz va yo'lovchilarga xabar yuboriladi.","Ha, yo'lga chiqdim",function(){sendOut({act:"go"})});return}
+else if(b.id==="fin"){ask("Yetib keldingizmi?","Yo'lovchilardan tasdiq so'raladi. Tasdiqlansa, safar yakunlanadi.","Ha, yetib keldik",function(){sendOut({act:"fin"})});return}
+else return;
+var sc=window.scrollY;render();window.scrollTo(0,sc)});
+$("qcta").addEventListener("click",function(){if(S.sel.length)sendOut({act:"queue",city:S.city,sel:S.sel})});
+$("qleave").addEventListener("click",function(){ask("Navbatdan chiqasizmi?","Yo'lovchi takliflari kelmay qoladi. Istalgan vaqtda qayta turishingiz mumkin.","Ha, chiqaman",function(){sendOut({act:"leave"})},true)});
+render();
+})();
+</script>
