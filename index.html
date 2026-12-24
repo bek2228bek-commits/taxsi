@@ -118,7 +118,18 @@ h2{font:700 17px/1.2 var(--head);margin:0}
 (function(){
 var tg=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData!==undefined&&window.Telegram.WebApp.platform!=="unknown"?window.Telegram.WebApp:null;
 if(tg){try{tg.ready();tg.expand();if(tg.colorScheme)document.documentElement.setAttribute("data-theme",tg.colorScheme)}catch(e){}}
-var P=new URLSearchParams(location.search);
+// Sahifa ma'lumotlarini manzildan o'qish.
+// Yangi usul: bot ma'lumotni manzilning "#" qismiga yozadi (masalan driver.html#n=Aziz&pl=01A123BC).
+// "#" dan keyingi qism GitHub serveriga yuborilmaydi, shuning uchun ism va raqamlar u yerda qolmaydi.
+// Eski "?" usuli ham ishlayveradi, ikkalasi bo'lsa "#" dagisi ustun. Telegram'ning o'z tgWebApp... qiymatlari o'tkazib yuboriladi.
+function readParams(){
+var out=new URLSearchParams(location.search);
+var h=location.hash.replace(/^#/,"");var q=h.indexOf("?");if(q>=0)h=h.slice(q+1);
+h.split("&").forEach(function(pair){if(!pair)return;var i=pair.indexOf("=");if(i<0)return;var k,v;
+try{k=decodeURIComponent(pair.slice(0,i).replace(/\+/g," "));v=decodeURIComponent(pair.slice(i+1).replace(/\+/g," "))}catch(e){return}
+if(/^tgWebApp/.test(k))return;out.set(k,v)});
+return out}
+var P=readParams();
 function num(k,d){var v=parseInt(P.get(k),10);return v>0?v:d}
 var PRICE={E:num("pe",230000),K:num("pk",300000),E4:num("e4",920000),K4:num("k4",1200000),K6:num("k6",1800000)};
 var TEL=P.get("mode")==="tel";
@@ -126,14 +137,20 @@ var OFFICE=P.get("o")||"+998 93 999 22 05";
 var DIST={A:["Andijon shahri","Andijon tumani","Asaka","Baliqchi","Bo'z","Buloqboshi","Izboskan","Jalaquduq","Xo'jaobod","Qo'rg'ontepa","Marhamat","Oltinko'l","Paxtaobod","Shahrixon","Ulug'nor","Xonobod shahri"],
 T:["Bektemir","Chilonzor","Mirobod","Mirzo Ulug'bek","Olmazor","Sergeli","Shayxontohur","Uchtepa","Yakkasaroy","Yashnobod","Yunusobod","Yangihayot"]};
 var WD=["Yak","Dush","Sesh","Chor","Pay","Jum","Shan"],MN=["yan","fev","mar","apr","may","iyun","iyul","avg","sen","okt","noy","dek"];
-var S={dir:"AT",dist:null,day:null,time:null,seats:2,whole:false,tar:null,tarx:null,pname:"",pphone:""};
+var S={dir:"AT",dist:null,day:null,date:null,time:null,seats:2,whole:false,tar:null,tarx:null,pname:"",pphone:""};
 function money(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")}
 function $(i){return document.getElementById(i)}
 function h(t,a,c){var e=document.createElement(t);for(var k in a||{}){if(a[k]===null)continue;if(k==="class")e.className=a[k];else e.setAttribute(k,a[k])}if(c!=null)e.innerHTML=c;return e}
 var CAR='<svg viewBox="0 0 44 30" fill="none"><path d="M5 20l3-8c.6-1.6 2-2.6 3.7-2.6h13.2c1.2 0 2.3.5 3.1 1.4L33 15l5 1.6c1.2.4 2 1.5 2 2.8V22c0 .6-.4 1-1 1h-2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 23H3.5c-.5 0-1-.4-1-1v-2.6c0-1 .6-1.9 1.600-2.200L8 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="23.500" r="3.200" fill="var(--surface)" stroke="currentColor" stroke-width="2"/><circle cx="31" cy="23.500" r="3.200" fill="var(--surface)" stroke="currentColor" stroke-width="2"/><path d="M16 23h12" stroke="currentColor" stroke-width="2"/></svg>';
 var SWAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg>';
-function nowLocal(){var d=new Date();return d}
-function dayObj(i){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);return d}
+// Vaqt har doim Toshkent vaqti (UTC+5) bo'yicha, telefon qaysi vaqt mintaqasida bo'lishidan qat'i nazar.
+function nowLocal(){var d=new Date();return new Date(d.getTime()+(d.getTimezoneOffset()+300)*60000)}
+function dayObj(i){var d=nowLocal();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);return d}
+function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function dayIndex(s){var a=s.split("-"),d=new Date(+a[0],+a[1]-1,+a[2]);return Math.round((d-dayObj(0))/86400000)}
+// Telefon: +998 va 9 ta raqam. 90 123 45 67 ham, +998 90 123 45 67 ham qabul qilinadi.
+function normPhone(s){var d=String(s).replace(/\D/g,"");if(d.length===9)d="998"+d;return /^998\d{9}$/.test(d)?"+"+d:""}
+var MAXS=6;
 function slots(){var a=[];for(var m=5*60;m<=23*60;m+=30)a.push(m);return a}
 function fmtT(m){return ("0"+Math.floor(m/60)).slice(-2)+":"+("0"+m%60).slice(-2)}
 function tmin(s){var p=s.split(":");return +p[0]*60+ +p[1]}
@@ -165,8 +182,8 @@ app.appendChild(c2);
 // 3 odam
 var c3=h("section",{class:"card"});
 c3.innerHTML='<div class="sec-h"><span class="num">3</span><h2>Necha kishi?</h2></div>';
-var seats="";for(var i=1;i<=4;i++)seats+='<span class="seat'+(S.whole||i<=S.seats?" on":"")+'"></span>';
-c3.appendChild(h("div",{class:"pax"},'<div class="step"><button type="button" id="minus"'+(S.whole||S.seats<=1?" disabled":"")+' aria-label="Kamaytirish">−</button><output>'+(S.whole?"Hammasi":S.seats)+'</output><button type="button" id="plus"'+(S.whole||S.seats>=4?" disabled":"")+' aria-label="Ko\'paytirish">+</button></div><div class="seats">'+seats+'</div>'));
+var NS=S.seats>4?6:4;var seats="";for(var i=1;i<=NS;i++)seats+='<span class="seat'+(S.whole||i<=S.seats?" on":"")+'"></span>';
+c3.appendChild(h("div",{class:"pax"},'<div class="step"><button type="button" id="minus"'+(S.whole||S.seats<=1?" disabled":"")+' aria-label="Kamaytirish">−</button><output>'+(S.whole?"Hammasi":S.seats)+'</output><button type="button" id="plus"'+(S.whole||S.seats>=MAXS?" disabled":"")+' aria-label="Ko\'paytirish">+</button></div><div class="seats">'+seats+'</div>'));
 c3.appendChild(h("button",{class:"whole",type:"button","aria-pressed":S.whole,id:"whole"},'<div><b>Butun mashina</b><span>Hamma o\'rin faqat sizniki</span></div><i class="tg"></i>'));
 app.appendChild(c3);
 // 4 tarif
@@ -179,14 +196,18 @@ tg4.appendChild(tcard("E4","Ekonom · 4 o'rin","Nexia 3, Cobalt, Gentra, Onix",P
 tg4.appendChild(tcard("K4","Komfort · 4 o'rin","Tracker, Malibu 2",PRICE.K4,"so'm"));
 tg4.appendChild(tcard("K6","Komfort · 6 o'rin","Orlando, Staria, Carnival, BYD",PRICE.K6,"so'm"));
 }else{
-tg4.appendChild(tcard("E","Ekonom","Nexia 3, Cobalt, Gentra, Onix",PRICE.E*S.seats,S.seats>1?money(PRICE.E)+" × "+S.seats:"bir kishi"));
-tg4.appendChild(tcard("K","Komfort","Tracker, Malibu 2, Orlando, Staria, Carnival, BYD",PRICE.K*S.seats,S.seats>1?money(PRICE.K)+" × "+S.seats:"bir kishi"));
+// 5-6 kishi bo'lsa faqat 6 o'rinli Komfort mashinalar mos keladi, Ekonom (4 o'rin) ko'rsatilmaydi.
+if(S.seats<=4)tg4.appendChild(tcard("E","Ekonom","Nexia 3, Cobalt, Gentra, Onix",PRICE.E*S.seats,S.seats>1?money(PRICE.E)+" × "+S.seats:"bir kishi"));
+tg4.appendChild(tcard("K","Komfort",S.seats>4?"Orlando, Staria, Carnival, BYD (6 o'rin)":"Tracker, Malibu 2, Orlando, Staria, Carnival, BYD",PRICE.K*S.seats,S.seats>1?money(PRICE.K)+" × "+S.seats:"bir kishi"));
+if(S.seats>4)c4.appendChild(h("p",{class:"note",style:"text-align:left;margin-top:8px"},"5-6 kishi uchun faqat 6 o'rinli Komfort mashinalar."));
 }
 c4.appendChild(tg4);app.appendChild(c4);
 bar();
 }
 function price(){if(S.whole)return S.tarx?PRICE[S.tarx]:0;return S.tar?PRICE[S.tar]*S.seats:0}
-function missing(){if(TEL&&!S.pname.trim())return "Yo'lovchi ismini yozing";if(TEL&&S.pphone.replace(/\D/g,"").length<9)return "Telefon raqamini yozing";if(!S.dist)return "Tumanni tanlang";if(S.day===null)return "Kunni tanlang";if(!S.time)return "Vaqtni tanlang";if(S.whole?!S.tarx:!S.tar)return "Tarifni tanlang";return ""}
+function missing(){if(TEL&&!S.pname.trim())return "Yo'lovchi ismini yozing";if(TEL&&!normPhone(S.pphone))return "Telefon: +998 va 9 ta raqam";
+if(S.date&&S.date<ymd(dayObj(0)))return "Kunni qayta tanlang";
+if(S.date&&S.time&&S.date===ymd(dayObj(0))&&tooEarly(0,tmin(S.time)))return "Vaqt o'tib ketdi, boshqasini tanlang";if(!S.dist)return "Tumanni tanlang";if(S.day===null)return "Kunni tanlang";if(!S.time)return "Vaqtni tanlang";if(S.whole?!S.tarx:!S.tar)return "Tarifni tanlang";return ""}
 function bar(){
 var m=missing(),p=price(),from=S.dir==="AT"?"Andijon":"Toshkent",to=S.dir==="AT"?"Toshkent":"Andijon";
 var dl=S.day===null?"":["bugun","ertaga","indinga"][S.day];
@@ -200,9 +221,9 @@ $("app").addEventListener("click",function(e){
 var t=e.target.closest("button");if(!t)return;buzz();
 if(t.id==="swap"){S.dir=S.dir==="AT"?"TA":"AT";S.dist=null}
 else if(t.dataset.dist)S.dist=t.dataset.dist;
-else if(t.dataset.day!==undefined){S.day=+t.dataset.day;if(S.time&&tooEarly(S.day,tmin(S.time)))S.time=null}
+else if(t.dataset.day!==undefined){S.day=+t.dataset.day;S.date=ymd(dayObj(S.day));if(S.time&&tooEarly(S.day,tmin(S.time)))S.time=null}
 else if(t.dataset.time)S.time=t.dataset.time;
-else if(t.id==="plus"){S.seats=Math.min(4,S.seats+1)}
+else if(t.id==="plus"){S.seats=Math.min(MAXS,S.seats+1);if(S.seats>4&&S.tar==="E")S.tar=null}
 else if(t.id==="minus"){S.seats=Math.max(1,S.seats-1)}
 else if(t.id==="whole"){S.whole=!S.whole;S.tar=null;S.tarx=null}
 else if(t.dataset.tar){if(S.whole)S.tarx=t.dataset.tar;else S.tar=t.dataset.tar}
@@ -213,8 +234,9 @@ $("app").addEventListener("input",function(e){if(e.target.id==="pn"){S.pname=e.t
 $("app").addEventListener("change",function(e){if(e.target.id==="ctime"&&e.target.value){var v=e.target.value;if(S.day!==null&&tooEarly(S.day,tmin(v))){e.target.value="";return}S.time=v;var sc=window.scrollY;render();window.scrollTo(0,sc)}});
 $("cta").addEventListener("click",function(){
 if(missing())return;
-var data={v:1,dir:S.dir,dist:S.dist,day:S.day,time:S.time,seats:S.seats,whole:S.whole,tar:S.whole?S.tarx[0]:S.tar,tarx:S.whole?S.tarx:null};
-if(TEL){data.act="tel";data.pname=S.pname.trim();data.pphone=S.pphone}
+// v:2 - aniq sana (date, YYYY-MM-DD, Toshkent vaqti) qo'shildi. "day" eski bot uchun qoldirildi va yuborish paytida qayta hisoblanadi.
+var data={v:2,dir:S.dir,dist:S.dist,date:S.date,day:dayIndex(S.date),tz:"Asia/Tashkent",time:S.time,seats:S.seats,whole:S.whole,tar:S.whole?S.tarx[0]:S.tar,tarx:S.whole?S.tarx:null};
+if(TEL){data.act="tel";data.pname=S.pname.trim().slice(0,60);data.pphone=normPhone(S.pphone)}
 if(tg){try{tg.HapticFeedback.notificationOccurred("success")}catch(e){}tg.sendData(JSON.stringify(data))}
 else{$("payload").textContent=JSON.stringify(data,null,2);$("sheet").classList.add("show")}
 });

@@ -86,7 +86,18 @@ h2{font-size:17px;line-height:1.2}
 (function(){
 var tg=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData!==undefined&&window.Telegram.WebApp.platform!=="unknown"?window.Telegram.WebApp:null;
 if(tg){try{tg.ready();tg.expand();if(tg.colorScheme)document.documentElement.setAttribute("data-theme",tg.colorScheme)}catch(e){}}
-var P=new URLSearchParams(location.search);
+// Sahifa ma'lumotlarini manzildan o'qish.
+// Yangi usul: bot ma'lumotni manzilning "#" qismiga yozadi (masalan driver.html#n=Aziz&pl=01A123BC).
+// "#" dan keyingi qism GitHub serveriga yuborilmaydi, shuning uchun ism va raqamlar u yerda qolmaydi.
+// Eski "?" usuli ham ishlayveradi, ikkalasi bo'lsa "#" dagisi ustun. Telegram'ning o'z tgWebApp... qiymatlari o'tkazib yuboriladi.
+function readParams(){
+var out=new URLSearchParams(location.search);
+var h=location.hash.replace(/^#/,"");var q=h.indexOf("?");if(q>=0)h=h.slice(q+1);
+h.split("&").forEach(function(pair){if(!pair)return;var i=pair.indexOf("=");if(i<0)return;var k,v;
+try{k=decodeURIComponent(pair.slice(0,i).replace(/\+/g," "));v=decodeURIComponent(pair.slice(i+1).replace(/\+/g," "))}catch(e){return}
+if(/^tgWebApp/.test(k))return;out.set(k,v)});
+return out}
+var P=readParams();
 function num(k,d){var v=parseInt(P.get(k),10);return isNaN(v)?d:v}
 function str(k,d){var v=P.get(k);return v===null||v===""?d:v}
 function money(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")}
