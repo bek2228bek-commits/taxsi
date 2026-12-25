@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nazorat markazi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{--bg:#0d0f14;--card:#171a21;--card2:#20242d;--line:#2a2f3a;--txt:#f2f3f5;--mut:#9aa1ad;--gold:#f5c542;--red:#ff4d4f;--grn:#34c759;--blue:#3d8bff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:14px 14px 96px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  h1{font-size:20px;margin:0}
+  .mut{color:var(--mut)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .stat{background:var(--card);border-radius:14px;padding:12px 14px;border:1px solid var(--line)}
+  .stat b{display:block;font-size:20px;margin-top:2px}
+  .stat.alert{border-color:var(--red);background:rgba(255,77,79,.12);animation:blink 1.6s infinite}
+  @keyframes blink{50%{background:rgba(255,77,79,.28)}}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+  @media(min-width:1180px){.grid{grid-template-columns:1fr 1fr 1fr}}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-width:0}
+  section h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+  section h2 small{font-weight:400;color:var(--mut)}
+  .it{border-top:1px solid var(--line);padding:9px 0;display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+  .it:first-of-type{border-top:0}
+  .it .b{min-width:0;flex:1;word-wrap:break-word}
+  .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  button,.btn{border:0;border-radius:10px;padding:7px 10px;font-weight:700;font-size:13px;cursor:pointer;background:var(--card2);color:var(--txt);white-space:nowrap}
+  button.ok{background:rgba(52,199,89,.2);color:#7ee39a}
+  button.no{background:rgba(255,77,79,.18);color:#ff9a9b}
+  button.sel{outline:2px solid var(--gold);background:var(--gold);color:#111}
+  .empty{color:var(--mut);padding:6px 0}
+  .pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;background:var(--card2);color:var(--mut);margin-left:4px}
+  .pill.g{background:rgba(52,199,89,.18);color:#7ee39a}.pill.y{background:rgba(245,197,66,.18);color:var(--gold)}.pill.r{background:rgba(255,77,79,.2);color:#ff9a9b}
+  input,textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 10px;font:inherit}
+  label{display:block;margin:8px 0 3px;color:var(--mut);font-size:12px}
+  .two{display:grid;grid-template-columns:70px 1fr;gap:8px}
+  .send{position:fixed;left:14px;right:14px;bottom:14px;max-width:720px;margin:0 auto;padding:14px;font-size:16px;border-radius:14px;
+        background:var(--gold);color:#111;box-shadow:0 8px 28px rgba(0,0,0,.45);display:none}
+  .stars{color:var(--gold)}
+  .wide{grid-column:1/-1}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛰 Nazorat markazi</h1>
+  <span class="mut" id="ts"></span>
+</header>
+<div class="stats" id="stats"></div>
+<div class="grid">
+  <section id="s_sos"><h2>🆘 SOS <small>ochiqlari</small></h2><div></div></section>
+  <section id="s_trips"><h2>🚗 Safarlar <small>hozirgi</small></h2><div></div></section>
+  <section id="s_rt"><h2>⭐ Baholar va izohlar <small id="ra"></small></h2><div></div></section>
+  <section id="s_sto"><h2>📸 Story mukofotlari</h2><div></div></section>
+  <section id="s_pc"><h2>📦 Posilkalar</h2><div></div></section>
+  <section id="s_sp"><h2>📝 Maxsus so'rovlar <small>transfer, guruh, shahar ichi</small></h2><div></div></section>
+  <section id="s_ad"><h2>📢 Reklamalar</h2><div></div>
+    <label>Yangi reklama (rasmli reklamani botda «📢 Reklamalar» orqali qo'shing)</label>
+    <div class="two"><input id="ad_e" placeholder="☕" maxlength="4"><input id="ad_t" placeholder="Sarlavha" maxlength="60"></div>
+    <label></label><textarea id="ad_d" rows="2" placeholder="Qisqa matn" maxlength="300"></textarea>
+    <div style="margin-top:8px;text-align:right"><button class="ok" id="ad_add">➕ Qo'shish</button></div>
+  </section>
+  <section id="s_inc"><h2>💰 Daromad <small>yakunlangan safarlar</small></h2><div></div></section>
+  <section id="s_code"><h2>🎁 Shaxsiy kod tekshirish</h2>
+    <label>Yo'lovchi aytgan kod</label><input id="code" placeholder="TX-AB3CD" maxlength="12">
+    <div style="margin-top:8px;text-align:right"><button class="ok" id="code_btn">✅ Ishlatildi deb belgilash</button></div>
+    <div class="mut" style="margin-top:8px;font-size:12px">Kod borligini tekshirish uchun botga <b>/kod TX-...</b> yozing.</div>
+  </section>
+  <section id="s_set" class="wide"><h2>🧩 Qo'shimcha sozlamalar</h2><div id="setf" class="stats" style="margin:0"></div>
+    <div style="margin-top:8px;text-align:right"><button class="ok" id="set_btn">💾 Sozlamalarni saqlash</button></div></section>
+</div>
+<button class="send" id="send"></button>
+
+<script>
+const tg = window.Telegram ? Telegram.WebApp : null;
+if (tg) {
+  tg.ready(); tg.expand();
+  const desk = ["tdesktop", "macos", "weba", "webk", "web", "unigram"].includes(tg.platform);
+  try { if (desk && tg.requestFullscreen && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0")) tg.requestFullscreen(); } catch (e) {}
+}
+function readData() {
+  const h = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
+  const j = h.get("j"); if (!j) return {};
+  try {
+    const b = atob(j.replace(/-/g, "+").replace(/_/g, "/"));
+    return JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))));
+  } catch (e) { return {}; }
+}
+const D = readData();
+const $ = id => document.getElementById(id);
+const money = n => (Number(n) || 0).toLocaleString("ru-RU").replace(/,/g, " ");
+const el = (tag, cls, txt) => { const x = document.createElement(tag); if (cls) x.className = cls; if (txt !== undefined) x.textContent = txt; return x; };
+const ROUTE = { AT: "Andijon → Toshkent", TA: "Toshkent → Andijon" };
+const SIZE = { S: "Kichik", M: "O'rtacha", L: "Katta" };
+const DAY = ["Bugun", "Ertaga", "Indinga"];
+const KIND = { T: "✈️ Transfer", G: "🚌 Guruh safari", C: "🏙 Toshkent ichida" };
+$("ts").textContent = D.ts ? "Ma'lumot: " + D.ts + " · yangilash uchun qayta oching" : "Ma'lumot topilmadi: ilovani botdagi tugmadan oching";
+
+// ---------------- tanlangan amallar ----------------
+const OPS = new Map();
+function toggle(key, op, btn, group) {
+  if (group) document.querySelectorAll('[data-grp="' + group + '"]').forEach(b => { if (b !== btn) { b.classList.remove("sel"); OPS.delete(b.dataset.key); } });
+  if (OPS.has(key)) { OPS.delete(key); btn.classList.remove("sel"); } else { OPS.set(key, op); btn.classList.add("sel"); }
+  refresh();
+}
+function act(label, cls, op, group) {
+  const b = el("button", cls, label); const key = JSON.stringify(op); b.dataset.key = key; if (group) b.dataset.grp = group;
+  b.onclick = () => toggle(key, op, b, group); return b;
+}
+function refresh() {
+  const n = OPS.size, s = $("send");
+  s.style.display = n ? "block" : "none"; s.textContent = "✅ Saqlash va yuborish (" + n + " ta amal)";
+  if (tg && tg.MainButton) { if (n) { tg.MainButton.setText("✅ Yuborish (" + n + ")"); tg.MainButton.show(); } else tg.MainButton.hide(); }
+}
+function submit() {
+  const ops = [...OPS.values()]; if (!ops.length) return;
+  const data = JSON.stringify({ act: "x", ops });
+  if (tg) tg.sendData(data); else alert(data);
+}
+$("send").onclick = submit;
+if (tg && tg.MainButton) tg.MainButton.onClick(submit);
+
+function item(sec, lines, buttons) {
+  const it = el("div", "it"), b = el("div", "b");
+  lines.forEach((l, i) => { const d = el("div", i ? "mut" : "", l); b.append(d); });
+  const a = el("div", "acts"); (buttons || []).forEach(x => a.append(x));
+  it.append(b, a); $(sec).querySelector("div").append(it); return it;
+}
+function empty(sec, txt) { $(sec).querySelector("div").append(el("div", "empty", txt || "Yo'q ✅")); }
+function mapBtn(l) {
+  if (!l) return null;
+  const b = el("button", "", "🗺 Xarita");
+  b.onclick = () => { const u = "https://maps.google.com/?q=" + l[0] + "," + l[1]; tg && tg.openLink ? tg.openLink(u) : window.open(u); };
+  return b;
+}
+
+// ---------------- statistika ----------------
+const inc = D.inc || { d: [0, 0], m: [0, 0], top: [] };
+const S = [
+  ["🆘 Ochiq SOS", (D.sos || []).length, (D.sos || []).length > 0],
+  ["🚗 Yo'lda", (D.t || []).filter(t => t.s).length],
+  ["⏳ Yo'lga chiqmagan", (D.t || []).filter(t => !t.s).length],
+  ["💰 Bugun", money(inc.d[1]) + " so'm · " + inc.d[0]],
+  ["🗓 Shu oy", money(inc.m[1]) + " so'm · " + inc.m[0]],
+  ["⭐ O'rtacha baho", (D.ra || [0, 0])[0] + " (" + (D.ra || [0, 0])[1] + ")"],
+  ["🎁 Kodlar (ishlatilgan)", (D.pr || [0, 0])[0] + " (" + (D.pr || [0, 0])[1] + ")"],
+  ["👥 Do'st taklifi (safar qilgan)", (D.rf || [0, 0])[0] + " (" + (D.rf || [0, 0])[1] + ")"],
+  ["🎁 Yo'lovchilar bonusi", money((D.bn || [0, 0])[0]) + " so'm"],
+  ["💸 Haydovchilarga bonus qarzi", money((D.bn || [0, 0])[1]) + " so'm"]];
+S.forEach(([t, v, al]) => { const s = el("div", "stat" + (al ? " alert" : ""), t); s.append(el("b", "", String(v))); $("stats").append(s); });
+if (D.cut) $("stats").append(el("div", "stat", "ℹ️ Ro'yxatlar qisqartirildi, to'liq ro'yxat botda"));
+
+// ---------------- bo'limlar ----------------
+(D.sos || []).forEach(s => item("s_sos", ["🆘 #" + s.i + " · " + s.w + " · " + s.a + " daq oldin",
+  "👤 " + (s.p || "") + " " + (s.pp || ""), "🚗 " + (s.d || "")], [mapBtn(s.l), act("✅ Hal qilindi", "ok", { op: "sos_ok", i: s.i })].filter(Boolean)));
+if (!(D.sos || []).length) empty("s_sos");
+
+(D.t || []).forEach(t => item("s_trips", ["#" + t.i + " · " + t.c + " · " + t.n + " · " + t.pl,
+  (ROUTE[t.r] || "") + " · 👥 " + t.u + "/" + t.cap + " · " + (t.s ? "🟢 yo'lda" : "⏳ kutmoqda"),
+  "📞 " + t.ph + (t.l ? " · 📍 " + t.l[2] + " daq oldin" : (t.s ? " · ⚠️ lokatsiya yo'q" : ""))], [mapBtn(t.l)].filter(Boolean)));
+if (!(D.t || []).length) empty("s_trips", "Hozir faol safar yo'q");
+
+$("ra").textContent = "o'rtacha " + (D.ra || [0, 0])[0];
+(D.rt || []).forEach(r => {
+  const it = item("s_rt", ["★".repeat(r.s) + "☆".repeat(5 - r.s) + "  · " + r.d + " · #" + r.o + (r.ph ? " · 📷" : ""), r.c || "(izohsiz)"]);
+  it.querySelector(".b div").className = "stars";
+});
+if (!(D.rt || []).length) empty("s_rt", "Hali baho yo'q");
+
+(D.sto || []).forEach(s => item("s_sto", ["📸 #" + s.i + " · " + s.p + " · " + money(s.m) + " so'm",
+  "📞 " + s.pp + (s.st === "ok" ? " · ✅ tasdiqlangan, to'lash kerak" : " · ⏳ tekshirish kerak (rasm guruhda)")],
+  s.st === "ok" ? [act("💸 To'landi", "ok", { op: "sto_paid", i: s.i })]
+    : [act("✅", "ok", { op: "sto_ok", i: s.i }, "sto" + s.i), act("❌", "no", { op: "sto_no", i: s.i }, "sto" + s.i)]));
+if (!(D.sto || []).length) empty("s_sto");
+
+(D.pc || []).forEach(p => item("s_pc", ["📦 #" + p.i + " · " + (ROUTE[p.r] || "") + " · " + (DAY[p.dy] || "") + " · " + (SIZE[p.z] || ""),
+  "📝 " + p.w, "📥 " + p.rc, "👤 " + p.p + " " + p.pp],
+  p.st === "pending" ? [act("✅", "ok", { op: "pc_ok", i: p.i }, "pc" + p.i), act("❌", "no", { op: "pc_no", i: p.i }, "pc" + p.i)]
+    : [act("🏁 Yetkazildi", "ok", { op: "pc_done", i: p.i })]));
+if (!(D.pc || []).length) empty("s_pc");
+
+(D.sp || []).forEach(s => item("s_sp", [(KIND[s.k] || "") + " · #" + s.i, s.t, "👤 " + s.p + " " + s.pp],
+  [act("✅ Kelishildi", "ok", { op: "sp_ok", i: s.i }, "sp" + s.i), act("❌", "no", { op: "sp_no", i: s.i }, "sp" + s.i)]));
+if (!(D.sp || []).length) empty("s_sp");
+
+(D.ad || []).forEach(a => item("s_ad", [(a.e || "📢") + " " + a.t + "  · #" + a.i], [act("🗑 O'chirish", "no", { op: "ad_del", i: a.i })]));
+if (!(D.ad || []).length) empty("s_ad", "Hozircha reklama yo'q");
+$("ad_add").onclick = () => {
+  const t = $("ad_t").value.trim(); if (!t) { $("ad_t").focus(); return; }
+  const op = { op: "ad_add", e: $("ad_e").value.trim(), t, d: $("ad_d").value.trim() };
+  const key = JSON.stringify(op); OPS.set(key, op);
+  item("s_ad", ["🆕 " + (op.e || "📢") + " " + t, op.d], []); $("ad_e").value = $("ad_t").value = $("ad_d").value = ""; refresh();
+};
+
+(inc.top || []).forEach((t, i) => item("s_inc", [(i + 1) + ". " + t.c + " · " + money(t.s) + " so'm", t.n + " ta yo'lovchi (shu oy)"]));
+if (!(inc.top || []).length) empty("s_inc", "Shu oy hali yakunlangan safar yo'q");
+
+$("code_btn").onclick = () => {
+  const c = $("code").value.trim().toUpperCase(); if (!c) return;
+  const op = { op: "promo", c }; OPS.set(JSON.stringify(op), op); $("code").value = ""; item("s_code", ["🆕 " + c + ": ishlatildi deb belgilanadi"]); refresh();
+};
+
+// ---------------- sozlamalar ----------------
+const SETN = { front: "Oldi o'rindiq (+so'm)", promo: "Do'kon chegirmasi (%)", story: "Story mukofoti (so'm)",
+  ref: "Do'st taklifi bonusi (so'm)", loyaln: "Har nechanchi safarda bonus", loyal: "Doimiy mijoz bonusi (so'm)",
+  low: "Shikoyatga boradigan baho (≤)", adgap: "Reklama oralig'i (daqiqa)", ig: "Taksi Instagram (@...)", shop: "Do'kon manzili" };
+const setv = D.set || {};
+Object.keys(SETN).forEach(k => {
+  const w = el("div", "stat"); const l = el("label", "", SETN[k]); const i = el("input");
+  i.id = "set_" + k; i.value = setv[k] !== undefined ? setv[k] : ""; if (!["ig", "shop"].includes(k)) i.inputMode = "numeric";
+  w.append(l, i); $("setf").append(w);
+});
+$("set_btn").onclick = () => {
+  const v = {};
+  Object.keys(SETN).forEach(k => { const x = $("set_" + k).value.trim(); if (String(setv[k] ?? "") !== x) v[k] = x === "" && ["ig", "shop"].includes(k) ? "-" : x; });
+  if (!Object.keys(v).length) return;
+  [...OPS.keys()].forEach(k => { if (OPS.get(k).op === "set") OPS.delete(k); });
+  OPS.set("set", { op: "set", v }); $("set_btn").classList.add("sel"); refresh();
+};
+refresh();
+</script>
+</body>
+</html>
