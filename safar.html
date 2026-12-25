@@ -78,15 +78,24 @@
     <p class="h">🎮 O'yinlar</p>
     <div class="tabs">
       <button class="btn ghost" data-g="m">🔢 Matematika</button>
-      <button class="btn ghost" data-g="w">🔤 So'z</button>
+      <button class="btn ghost" data-g="w">🔤 So'z topish</button>
+    </div>
+    <div class="tabs">
       <button class="btn ghost" data-g="r">🧩 Topishmoq</button>
+      <button class="btn ghost" data-g="l">🧠 Mantiqiy savollar</button>
     </div>
     <div id="game" class="hide">
       <div class="score"><span id="gn"></span><span id="gs"></span></div>
       <div class="q" id="gq"></div>
       <div class="opts" id="go"></div>
     </div>
-    <div id="gstart" class="mut" style="text-align:center;padding:8px">Yo'lda zerikmang! O'yinni tanlang 👆</div>
+    <div id="gstart" class="mut" style="text-align:center;padding:8px">Yo'lda zerikmang! O'yinni tanlang 👆<br>
+      <small>Boshida oson, keyin qiyinlashadi. ⭐ = 1 ochko, ⭐⭐ = 2, ⭐⭐⭐ = 3. 10/10 bo'lsa +5 bonus</small></div>
+  </div>
+
+  <div class="card" id="lbcard">
+    <p class="h">🏆 Reyting: shu hafta</p>
+    <div id="lb"></div>
   </div>
 
   <div class="card mut" style="font-size:13px" id="office"></div>
@@ -152,85 +161,230 @@ if (ads.length) {
 }
 
 // ---------------- o'yinlar ----------------
-const WORDS = ["kitob","maktab","daraxt","quyosh","yulduz","mashina","bahor","qalam","daftar","osmon","dengiz","bulut","shamol",
-  "anor","uzum","olma","choynak","gilam","deraza","eshik","telefon","poyezd","avtobus","sabzi","piyoz","tarvuz","qovun","limon",
-  "baliq","qushlar","bozor","shahar","qishloq","bayram","mehmon","qaychi","stakan","ruchka","sumka","bolalar"];
-const RIDDLES = [
-  ["Kunduzi chiqadi, kechasi botadi, hammaga nur va issiqlik beradi.","Quyosh",["Oy","Yulduz","Chiroq"]],
-  ["Kechasi chiqadi, goh yarim, goh to'la bo'ladi.","Oy",["Quyosh","Bulut","Shamol"]],
-  ["Qulog'i uzun, sabzini yaxshi ko'radi, sakrab yuradi.","Quyon",["Mushuk","Tulki","Ayiq"]],
-  ["To'rt oyog'i bor, lekin yurmaydi. Ustida ovqat yeymiz.","Stol",["Ot","Mashina","Karavot"]],
-  ["Qanoti bor, lekin qush emas. Osmonda uchadi, odam tashiydi.","Samolyot",["Kapalak","Poyezd","Bulut"]],
-  ["Tishlari bor, lekin tishlamaydi. Sochni tartibga soladi.","Taroq",["Arra","Qaychi","Vilka"]],
-  ["Suvda yashaydi, suzadi, lekin gapirmaydi.","Baliq",["O'rdak","Qayiq","Toshbaqa"]],
-  ["Yozda yashil, kuzda sariq, qishda yalang'och.","Daraxt",["Gul","Tog'","Daryo"]],
-  ["Sirti yashil, ichi qizil, yozda shirin bo'ladi.","Tarvuz",["Olma","Pomidor","Bodring"]],
-  ["Bir uyda o'ttiz ikki oq askar turadi.","Tishlar",["Barmoqlar","Tugmalar","Tuxumlar"]],
-  ["Eshigi bor, oynasi bor, g'ildiragi bor, yo'lda yuradi.","Mashina",["Uy","Shkaf","Televizor"]],
-  ["Gapirmaydi, lekin ko'p narsani o'rgatadi, varaqlari bor.","Kitob",["Daraxt","Telefon","Gazeta"]],
-  ["Osmondan tushadi, oppoq bo'ladi, qishda yog'adi.","Qor",["Yomg'ir","Bulut","Shamol"]],
-  ["Doim yuradi, lekin joyidan qo'zg'almaydi, vaqtni ko'rsatadi.","Soat",["Mashina","Kalendar","Chiroq"]],
-  ["Ko'rinmaydi, lekin daraxtlarni tebratadi.","Shamol",["Qor","Quyosh","Tuman"]],
-  ["Yetti rangi bor, yomg'irdan keyin osmonda chiqadi.","Kamalak",["Bulut","Yulduz","Oy"]],
-  ["Ertalab sayraydi, hammani uyg'otadi.","Xo'roz",["Mushuk","Sigir","It"]],
-  ["O'zi kichkina, lekin eshikni qo'riqlaydi.","Qulf",["Gilam","Deraza","Stul"]]];
+// Savollar bazasi: shu papkadagi oyinlar.json (bot bilan bir xil). Topilmasa, kichik zaxira ishlatiladi.
+let DB = { w: [["kitob","Maktab",1],["daraxt","Tabiat",2],["mashina","Transport",2],["quyosh","Tabiat",2],["anor","Mevalar",1],["sabzi","Sabzavotlar",1],["bulut","Tabiat",1],["choynak","Uy jihozlari",2]],
+  r: [["Kunduzi chiqadi, kechasi botadi, hammaga nur beradi.","Quyosh",["Oy","Yulduz","Chiroq"],1],["Qulog'i uzun, sabzini yaxshi ko'radi.","Quyon",["Mushuk","Tulki","Ayiq"],1],
+      ["Osmondan tushadi, oppoq, qishda yog'adi.","Qor",["Yomg'ir","Bulut","Shamol"],1],["Sirti yashil, ichi qizil, yozda shirin.","Tarvuz",["Olma","Pomidor","Bodring"],1]],
+  l: [["Bir haftada necha kun bor?","7",["5","6","10"],1],["Qaysi biri ortiqcha: olma, nok, sabzi, gilos?","Sabzi",["Olma","Nok","Gilos"],1]] };
+if (window.fetch) fetch("oyinlar.json", { cache: "force-cache" }).then(r => r.ok ? r.json() : null).then(j => { if (j && j.w && j.r && j.l) DB = j; }).catch(() => {});
 const R = n => Math.floor(Math.random() * n);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = R(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const GN = { m: "🔢 Matematika", w: "🔤 So'z topish", r: "🧩 Topishmoq", l: "🧠 Mantiqiy savollar" };
+const WEEK = ["dushanba","seshanba","chorshanba","payshanba","juma","shanba","yakshanba"];
+const MONTHS = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
+const NAMES = ["Ali","Vali","Aziz","Bobur","Dilnoza","Gulnora","Jasur","Kamola","Laylo","Madina","Nodir","Olim","Sardor","Zuhra","Shahzod","Feruza"];
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+function opts(right, wrong) { const o = [right, ...[...new Set(wrong)].filter(x => x !== right).slice(0, 3)]; shuffle(o); return [o, o.indexOf(right)]; }
+function numOpts(r, spread = [1, 2, 3, 5, 10]) {
+  const s = new Set([r]);
+  while (s.size < 4) { const x = r + (R(2) ? 1 : -1) * spread[R(spread.length)]; if (x >= 0 || r < 0) s.add(x); }
+  const o = shuffle([...s].map(String)); return [o, o.indexOf(String(r))];
+}
+// takrorlanmaslik: ko'rilgan savollar telefon xotirasida saqlanadi
+function pick(game, items, lv) {
+  let seen = []; try { seen = JSON.parse(localStorage.getItem("seen_" + game) || "[]"); } catch (e) {}
+  let pool = []; items.forEach((it, i) => { if ((it[it.length - 1] || 2) === lv) pool.push(i); });
+  if (!pool.length) pool = items.map((_, i) => i);
+  let left = pool.filter(i => !seen.includes(i));
+  if (!left.length) { seen = seen.filter(i => !pool.includes(i)); left = pool; }
+  const i = left[R(left.length)]; seen.push(i);
+  try { localStorage.setItem("seen_" + game, JSON.stringify(seen)); } catch (e) {}
+  return i;
+}
+const STARS = { 1: "⭐", 2: "⭐⭐", 3: "⭐⭐⭐" };
+const getLv = g => { const v = Number(localStorage.getItem("lv_" + g)); return v >= 1 && v <= 3 ? v : 1; };
+const setLv = (g, v) => { try { localStorage.setItem("lv_" + g, String(Math.max(1, Math.min(3, v)))); } catch (e) {} };
+const sched = (start, n, pen) => Math.max(1, Math.min(3, start + (n < 3 ? 0 : n < 7 ? 1 : 2) - pen));
+function qMath(level) {
+  const LV = { 1: [1, 1, 2], 2: [2, 3, 3], 3: [4, 5, 5] }[level]; const lvl = LV[R(LV.length)];
+  const K = { 1: ["+", "-"], 2: ["+", "-", "×"], 3: ["+", "-", "×", ":"], 4: ["×", ":", "+-"], 5: ["×", ":", "+-", "x"] }[lvl];
+  const k = K[R(K.length)]; const ri = (a, b) => a + R(b - a + 1);
+  let q, r;
+  if (k === "+") { const a = ri(5, 25 * lvl), b = ri(5, 25 * lvl); q = a + " + " + b; r = a + b; }
+  else if (k === "-") { let a = ri(10, 30 * lvl), b = ri(2, 25 * lvl); if (b > a) [a, b] = [b, a]; q = a + " − " + b; r = a - b; }
+  else if (k === "×") { const a = ri(2, 4 + 2 * lvl), b = ri(2, 9 + lvl); q = a + " × " + b; r = a * b; }
+  else if (k === ":") { const b = ri(2, 9 + lvl); r = ri(2, 6 + 2 * lvl); q = (b * r) + " : " + b; }
+  else if (k === "+-") { const a = ri(10, 60), b = ri(5, 40), c = ri(1, Math.min(30, a + b - 1)); q = a + " + " + b + " − " + c; r = a + b - c; }
+  else { const x = ri(2, 15), b = ri(2, 30); return ["x + " + b + " = " + (x + b) + ".  x = ?", ...numOpts(x)]; }
+  return [q + " = ?", ...numOpts(r)];
+}
+function gSeq(lv) {
+  const T = { 1: ["ar"], 2: ["ar", "geo", "sq", "inc"], 3: ["geo", "sq", "fib", "alt", "inc"] }[lv]; const t = T[R(T.length)]; let s = [];
+  if (t === "ar") { const a = 1 + R(20), d = 2 + R(8); for (let i = 0; i < 6; i++) s.push(a + d * i); }
+  else if (t === "geo") { const a = 1 + R(5), k = 2 + R(2); for (let i = 0; i < 6; i++) s.push(a * k ** i); }
+  else if (t === "sq") { const a = 1 + R(5); for (let i = 0; i < 6; i++) s.push((a + i) ** 2); }
+  else if (t === "inc") { s = [1 + R(10)]; for (let i = 1; i < 6; i++) s.push(s[i - 1] + i); }
+  else if (t === "fib") { s = [1 + R(4), 1 + R(5)]; while (s.length < 6) s.push(s[s.length - 1] + s[s.length - 2]); }
+  else { const u = 3 + R(7), d = 1 + R(4); s = [10 + R(21)]; for (let i = 1; i < 6; i++) s.push(s[i - 1] + (i % 2 ? u : -d)); }
+  return ["Qatorni davom ettiring:\n" + s.slice(0, 5).join(", ") + ", ?", ...numOpts(s[5], [1, 2, 3, 4, 6])];
+}
+function gWeek(lv) {
+  const rg = { 1: [1, 3], 2: [3, 10], 3: [10, 40] }[lv];
+  const d = R(7), n = rg[0] + R(rg[1] - rg[0] + 1); const back = lv === 1 ? 0 : Math.random() < (lv === 2 ? 0.3 : 0.6) ? 1 : 0;
+  const r = WEEK[((back ? d - n : d + n) % 7 + 7) % 7];
+  const q = back ? "Bugun " + WEEK[d] + ". " + n + " kun oldin qaysi kun bo'lgan?" : "Bugun " + WEEK[d] + ". " + n + " kundan keyin qaysi kun bo'ladi?";
+  return [q, ...opts(cap(r), shuffle(WEEK.filter(w => w !== r)).slice(0, 3).map(cap))];
+}
+function gMonth(lv) {
+  const rg = { 1: [1, 3], 2: [3, 8], 3: [7, 11] }[lv];
+  const m = R(12), n = rg[0] + R(rg[1] - rg[0] + 1), r = MONTHS[(m + n) % 12];
+  return ["Hozir " + MONTHS[m] + " oyi. " + n + " oydan keyin qaysi oy bo'ladi?", ...opts(cap(r), shuffle(MONTHS.filter(x => x !== r)).slice(0, 3).map(cap))];
+}
+function gOrder() {
+  const [a, b, c] = shuffle(NAMES.slice()).slice(0, 3);
+  const v = [["baland", "eng baland", "eng past"], ["katta", "eng katta", "eng kichik"]][R(2)];
+  const f = a + " " + b + "dan " + v[0] + "roq, " + b + " esa " + c + "dan " + v[0] + "roq.";
+  return R(2) ? [f + " Kim " + v[1] + "?", ...opts(a, [b, c, "Bilib bo'lmaydi"])] : [f + " Kim " + v[2] + "?", ...opts(c, [a, b, "Bilib bo'lmaydi"])];
+}
+function gLegs(lv) {
+  const x = { 1: 1 + R(4), 2: 2 + R(8), 3: 8 + R(18) }[lv], y = { 1: 1 + R(3), 2: 1 + R(6), 3: 5 + R(11) }[lv], an = [["tovuq", "qo'y"], ["o'rdak", "echki"], ["g'oz", "sigir"]][R(3)];
+  return ["Hovlida " + x + " ta " + an[0] + " va " + y + " ta " + an[1] + " bor. Ularning jami nechta oyog'i bor?", ...numOpts(2 * x + 4 * y, [2, 4, 6])];
+}
+function gAge() {
+  const nm = NAMES[R(NAMES.length)], a = 5 + R(11), d = 2 + R(8), k = 2 + R(9);
+  return [nm + " " + a + " yoshda, akasi undan " + d + " yosh katta. " + k + " yildan keyin akasi necha yoshda bo'ladi?", ...numOpts(a + d + k)];
+}
+const GENS = { 1: [gSeq, gWeek, gMonth, gLegs], 2: [gSeq, gSeq, gWeek, gMonth, gOrder, gLegs, gAge], 3: [gSeq, gSeq, gWeek, gLegs, gAge, gMonth] };
+function qWord(lv) {
+  const [w, cat] = DB.w[pick("w", DB.w, lv)];
+  const tk = w.toLowerCase().match(/o'|g'|sh|ch|./g); let m = tk.slice();
+  for (let i = 0; i < 30 && m.join("") === tk.join(""); i++) shuffle(m);
+  const same = shuffle(DB.w.filter(x => x[1] === cat && x[0] !== w).map(x => x[0])).sort((x, y) => Math.abs(x.length - w.length) - Math.abs(y.length - w.length)).slice(0, 3);
+  return ["Turkum: " + cat + "\n" + m.join(" ").toUpperCase(), ...opts(cap(w), same.map(cap))];
+}
+function qRiddle(lv) { const [q, a, w] = DB.r[pick("r", DB.r, lv)]; return ["🧩 " + q, ...opts(a, w)]; }
+function qLogic(lv) {
+  if (Math.random() < 0.55) { const [q, a, w] = DB.l[pick("l", DB.l, lv)]; return ["🧠 " + q, ...opts(a, w)]; }
+  const G2 = GENS[lv]; return G2[R(G2.length)](lv).map((x, i) => i === 0 ? "🧠 " + x : x);
+}
 let G = null;
-function qMath(n) {
-  const lvl = 1 + Math.floor(n / 4), ops = n >= 2 ? ["+", "-", "×"] : ["+", "-"], op = ops[R(ops.length)];
-  let a, b, r;
-  if (op === "+") { a = 2 + R(20 * lvl); b = 2 + R(20 * lvl); r = a + b; }
-  else if (op === "-") { a = 5 + R(25 * lvl); b = 1 + R(20 * lvl); if (b > a) [a, b] = [b, a]; r = a - b; }
-  else { a = 2 + R(3 + 3 * lvl); b = 2 + R(8); r = a * b; }
-  const s = new Set([r]); const d = [-10, -3, -2, -1, 1, 2, 3, 10];
-  while (s.size < 4) { const x = r + d[R(d.length)]; if (x >= 0) s.add(x); }
-  const o = shuffle([...s]); return [a + " " + op + " " + b + " = ?", o.map(String), o.indexOf(r)];
-}
-function qWord() {
-  const w = WORDS[R(WORDS.length)]; let m = w.split("");
-  for (let i = 0; i < 30 && m.join("") === w; i++) shuffle(m);
-  const others = shuffle(WORDS.filter(x => x !== w)).sort((x, y) => Math.abs(x.length - w.length) - Math.abs(y.length - w.length)).slice(0, 3);
-  const o = shuffle([w, ...others]); const cap = s => s[0].toUpperCase() + s.slice(1);
-  return [m.join(" ").toUpperCase(), o.map(cap), o.indexOf(w)];
-}
-function qRiddle() {
-  let pool = RIDDLES.map((_, i) => i).filter(i => !G.used.includes(i)); if (!pool.length) pool = RIDDLES.map((_, i) => i);
-  const i = pool[R(pool.length)]; G.used.push(i); const [q, a, w] = RIDDLES[i];
-  const o = shuffle([a, ...w]); return ["🧩 " + q, o, o.indexOf(a)];
-}
 function ask() {
-  const [q, o, ans] = G.g === "m" ? qMath(G.n) : G.g === "w" ? qWord() : qRiddle();
-  G.ans = ans; $("gq").textContent = q; $("gq").style.fontSize = G.g === "r" ? "17px" : "22px";
-  $("gn").textContent = "Savol " + (G.n + 1) + "/10"; $("gs").textContent = "✅ " + G.ok;
-  const box = $("go"); box.innerHTML = "";
-  o.forEach((t, i) => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => pick(i, b); box.append(b); });
+  const lv = sched(G.start, G.n, G.pen); G.lv = lv;
+  const [q, o, ans] = G.g === "m" ? qMath(lv) : G.g === "w" ? qWord(lv) : G.g === "r" ? qRiddle(lv) : qLogic(lv);
+  G.ans = ans; G.o = o; $("gq").textContent = q; $("gq").style.whiteSpace = "pre-line";
+  $("gq").style.fontSize = (G.g === "r" || G.g === "l") ? "17px" : "22px";
+  $("gn").textContent = GN[G.g] + " · " + (G.n + 1) + "/10 · " + STARS[lv]; $("gs").textContent = "🏅 " + G.pts;
+  const box = $("go"); box.innerHTML = ""; box.style.gridTemplateColumns = o.some(x => String(x).length > 14) ? "1fr" : "1fr 1fr";
+  o.forEach((t, i) => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => pick2(i, b); box.append(b); });
   $("game").classList.remove("pop"); void $("game").offsetWidth; $("game").classList.add("pop");
 }
-function pick(i, b) {
+function pick2(i, b) {
   if (G.lock) return; G.lock = true;
-  const right = i === G.ans; if (right) G.ok++;
+  const right = i === G.ans;
+  if (right) { G.ok++; G.pts += G.lv; G.pen = Math.max(0, G.pen - 1); } else G.pen++;
   b.classList.add(right ? "ok" : "no"); if (!right) $("go").children[G.ans].classList.add("ok");
   if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred(right ? "success" : "error");
   setTimeout(() => {
     G.lock = false; G.n++;
     if (G.n >= 10) {
+      const pts = G.pts + (G.ok === 10 ? 5 : 0);
       const p = G.ok >= 9 ? "🏆 Zo'r natija!" : G.ok >= 7 ? "👏 Juda yaxshi!" : G.ok >= 4 ? "🙂 Yomon emas!" : "💪 Yana urinib ko'ring!";
-      $("gq").textContent = "🎉 " + G.ok + "/10 · " + p; $("go").innerHTML = "";
-      const again = document.createElement("button"); again.textContent = "🔁 Yana o'ynash"; const g = G.g; again.onclick = () => start(g);
+      const nxt = Math.max(1, Math.min(3, G.start + (G.ok >= 8 ? 1 : G.ok <= 3 ? -1 : 0))); setLv(G.g, nxt);
+      const lt = nxt > G.start ? "\nKeyingi raund qiyinroqdan boshlanadi ⬆️" : nxt < G.start ? "\nKeyingi raund osonroqdan boshlanadi ⬇️" : "";
+      $("gq").textContent = "🎉 " + G.ok + "/10 · +" + pts + " ochko\n" + p + lt; $("go").innerHTML = ""; $("go").style.gridTemplateColumns = "1fr";
+      const g = G.g, ok = G.ok, rp = G.pts;
+      const again = document.createElement("button"); again.textContent = "🔁 Yana o'ynash"; again.onclick = () => start(g);
+      const sendb = document.createElement("button"); sendb.textContent = "🏆 Natijani reytingga yuborish";
+      sendb.onclick = () => { if (tg && tg.sendData) tg.sendData(JSON.stringify({ act: "score", g, ok, pts: rp })); };
+      if (ok > 0) $("go").append(sendb);
       $("go").append(again);
     } else ask();
-  }, 700);
+  }, 800);
 }
-function start(g) { G = { g, n: 0, ok: 0, used: [] }; $("game").classList.remove("hide"); $("gstart").classList.add("hide"); ask(); }
+function start(g) { G = { g, n: 0, ok: 0, pts: 0, pen: 0, start: getLv(g) }; $("game").classList.remove("hide"); $("gstart").classList.add("hide"); ask(); }
 document.querySelectorAll("[data-g]").forEach(b => b.onclick = () => start(b.dataset.g));
+// reyting (ilova ochilgan paytdagi holat)
+(function () {
+  const lb = D.lb || { w: [], me: [0, 0] }, box = $("lb"), md = ["🥇", "🥈", "🥉"];
+  if (!lb.w.length) box.append(Object.assign(document.createElement("div"), { className: "mut", textContent: "Hali hech kim o'ynamadi. Birinchi bo'ling!" }));
+  lb.w.forEach((x, i) => { const d = document.createElement("div"); d.className = "row"; d.style.padding = "4px 0";
+    d.append(Object.assign(document.createElement("span"), { textContent: (md[i] || (i + 1) + ".") + " " + x[0] }), Object.assign(document.createElement("b"), { textContent: x[1] + " ochko" }));
+    box.append(d); });
+  const me = document.createElement("div"); me.className = "mut"; me.style.marginTop = "8px";
+  me.textContent = lb.me[0] ? "Siz: " + lb.me[0] + "-o'rin, " + lb.me[1] + " ochko" : "Siz hali ochko to'plamadingiz"; box.append(me);
+})();
 
 // ---------------- SOS ----------------
 $("sos").onclick = () => {
   const send = ok => { if (ok && tg) tg.sendData(JSON.stringify({ act: "sos" })); };
-  if (tg && tg.showConfirm) tg.showConfirm("Adminga darhol SOS xabari yuborilsinmi?", send);
-  else if (confirm("Adminga darhol SOS xabari yuborilsinmi?")) send(true);
+  if (tg && tg.showConfirm) tg.showConfirm(window.__tr("Adminga darhol SOS xabari yuborilsinmi?"), send);
+  else if (confirm(window.__tr("Adminga darhol SOS xabari yuborilsinmi?"))) send(true);
 };
+</script>
+<script>
+// Rus tili: bot «&lg=ru» qo'shsa, sahifa matnlari ruschaga o'giriladi (faqat ko'rinish, ma'lumot o'zgarmaydi)
+(() => {
+  if (new URLSearchParams(location.hash.slice(1) || location.search.slice(1)).get("lg") !== "ru") { window.__tr = s => s; return; }
+  const EX = {
+    "Andijon → Toshkent": "Андижан → Ташкент", "Toshkent → Andijon": "Ташкент → Андижан", "Andijon ⇄ Toshkent": "Андижан ⇄ Ташкент",
+    "Andijon ⇄ Toshkent taksi": "Такси Андижан ⇄ Ташкент", "Bonus": "Бонус", "Buyurtma": "Заказ", "Hajmi": "Размер", "Ismi": "Имя",
+    "Katta": "Большая", "Kichik": "Маленькая", "O'rtacha": "Средняя", "Maxsus": "Особый", "Posilka": "Посылка", "Qachon": "Когда",
+    "Yo'nalish": "Направление", "Ketish vaqti": "Время выезда", "Nima bor?": "Что отправляете?", "Bugun": "Сегодня", "Ertaga": "Завтра",
+    "Indinga": "Послезавтра", "Hozir": "Сейчас", "Safar": "Поездка", "Haydovchingiz": "Ваш водитель", "To'laysiz:": "К оплате:",
+    "Haydovchi yo'l-yo'lakay olib boradi. Admin tasdiqlagach ofis narxni kelishadi.": "Водитель довезёт попутно. После одобрения админа офис согласует цену.",
+    "Keyingi buyurtmada narxdan avtomatik ayiriladi.": "Автоматически вычитается из цены следующего заказа.",
+    "Narx ofis bilan kelishiladi.": "Цена согласуется с офисом.", "Narx kelishiladi": "Цена по договорённости",
+    "Pul, dori, qurol, tez buziladigan ovqat olinmaydi.": "Деньги, лекарства, оружие и скоропортящиеся продукты не принимаются.",
+    "Qabul qiluvchi: ismi va telefoni": "Получатель: имя и телефон", "Qaysi tumandan ketasiz?": "Из какого района выезжаете?",
+    "Telefon (+998...)": "Телефон (+998...)", "Tumanni tanlang": "Выберите район", "chamadon, quti": "чемодан, коробка", "hujjat": "документ",
+    "oddiy sumka": "обычная сумка", "qo'shimcha to'lovsiz": "без доплаты", "quti": "коробка", "sumka": "сумка",
+    "masalan: hujjatlar, kiyim": "например: документы, одежда", "Karim, +998901234567": "Карим, +998901234567",
+    "Qayerdan, qaysi aeroport yoki vokzalga, qachon, necha kishi, reys raqami bo'lsa": "Откуда, в какой аэропорт или на вокзал, когда, сколько человек, номер рейса",
+    "Qayerga (to'y, ziyorat, sayohat), qachon, necha kishi, qanday mashina, qaytish kerakmi": "Куда (свадьба, зиярат, поездка), когда, сколько человек, какая машина, нужно ли обратно",
+    "Toshkentda qayerdan qayerga, qachon, necha kishi": "Откуда и куда по Ташкенту, когда, сколько человек",
+    "Andijon shahri": "город Андижан", "Andijon tumani": "Андижанский район", "Xonobod shahri": "город Ханабад",
+    "Har safardan keyin sizga yangi shaxsiy kod beriladi.": "После каждой поездки вы получаете новый личный код.",
+    "ℹ️ Xavfsizlik uchun safar ma'lumotlari (sana, yo'nalish, ism, telefon) 1 yil saqlanadi, keyin avtomatik o'chiriladi.": "ℹ️ Для безопасности данные поездки (дата, направление, имя, телефон) хранятся 1 год, затем удаляются автоматически.",
+    "✅ Buyurtma berish": "✅ Оформить заказ", "✅ Nusxa olindi": "✅ Скопировано", "✈️ Aeroport yoki vokzal": "✈️ Аэропорт или вокзал",
+    "🎁 Bonusingiz": "🎁 Ваш бонус", "🏙 Toshkent ichida": "🏙 По Ташкенту", "👜 Kichik yuk": "👜 Небольшой багаж",
+    "👥 Do'stni taklif qilish": "👥 Пригласить друга", "👥 Necha kishi": "👥 Сколько человек", "📅 Qachon": "📅 Когда", "📋 Nusxa olish": "📋 Копировать",
+    "📍 Yo'nalish": "📍 Направление", "📝 Maxsus buyurtma": "📝 Особый заказ", "📝 Yuborish": "📝 Отправить", "📤 Ulashish": "📤 Поделиться",
+    "📦 Posilka yuborish": "📦 Отправить посылку", "📦 Yuborish": "📦 Отправить", "🚌 Guruh safari": "🚌 Групповая поездка", "🚕 Taksi": "🚕 Такси",
+    "🚗 Ekonom": "🚗 Эконом", "🚘 Butun mashina": "🚘 Вся машина", "🚘 Oldi o'rindiq": "🚘 Переднее сиденье", "🚙 Komfort": "🚙 Комфорт",
+    "🚦 Tarif": "🚦 Тариф", "🛋 Orqa o'rindiq": "🛋 Заднее сиденье", "🛍 Shaxsiy chegirma kodlaringiz": "🛍 Ваши личные коды скидки",
+    "🧳 Katta yuk bor": "🧳 Есть большой багаж", "🧳 Yuk": "🧳 Багаж", "🪑 O'rindiq": "🪑 Место", "4 o'rin": "4 места", "6 o'rin": "6 мест",
+    "🚗 Safar": "🚗 Поездка", "🎮 O'yinlar": "🎮 Игры", "🆘 SOS: yordam kerak": "🆘 SOS: нужна помощь",
+    "🏆 Natijani reytingga yuborish": "🏆 Отправить результат в рейтинг", "🏆 Reyting: shu hafta": "🏆 Рейтинг: эта неделя",
+    "📞 Qo'ng'iroq": "📞 Позвонить", "🔁 Yana o'ynash": "🔁 Играть ещё", "🔢 Matematika": "🔢 Математика", "🔤 So'z topish": "🔤 Найди слово",
+    "🧩 Topishmoq": "🧩 Загадки", "🧠 Mantiqiy savollar": "🧠 Логика",
+    "Hali hech kim o'ynamadi. Birinchi bo'ling!": "Пока никто не играл. Будьте первым!", "Siz hali ochko to'plamadingiz": "У вас пока нет очков",
+    "Boshida oson, keyin qiyinlashadi. ⭐ = 1 ochko, ⭐⭐ = 2, ⭐⭐⭐ = 3. 10/10 bo'lsa +5 bonus": "Сначала легко, потом сложнее. ⭐ = 1 очко, ⭐⭐ = 2, ⭐⭐⭐ = 3. За 10/10 +5 бонус",
+    "Yo'lda zerikmang! O'yinni tanlang 👆": "Не скучайте в дороге! Выберите игру 👆 (слова, загадки и логика на узбекском)",
+    "Adminga darhol SOS xabari yuborilsinmi?": "Сразу отправить SOS админу?" };
+  const PH = [["Qayerdan, qaysi aeroport yoki vokzalga, qachon, necha kishi, reys raqami bo'lsa", "Откуда, в какой аэропорт или на вокзал, когда, сколько человек, номер рейса"],
+    ["Qayerga (to'y, ziyorat, sayohat), qachon, necha kishi, qanday mashina, qaytish kerakmi", "Куда (свадьба, зиярат, поездка), когда, сколько человек, какая машина, нужно ли обратно"],
+    ["Toshkentda qayerdan qayerga, qachon, necha kishi", "Откуда и куда по Ташкенту, когда, сколько человек"],
+    ["☎️ Telefon buyurtma: yo'lovchi", "☎️ Заказ по телефону: пассажир"], ["Andijon → Toshkent", "Андижан → Ташкент"], ["Toshkent → Andijon", "Ташкент → Андижан"],
+    [", rangi: Oq", ", цвет: белый"], [", rangi: Qora", ", цвет: чёрный"], [", rangi: Kulrang", ", цвет: серый"], [", rangi: Kumush", ", цвет: серебристый"], [", rangi: Qizil", ", цвет: красный"], [", rangi: Ko'k", ", цвет: синий"], [", rangi: Yashil", ", цвет: зелёный"], [", rangi: Sariq", ", цвет: жёлтый"], [", rangi: Jigarrang", ", цвет: коричневый"], [", rangi: Moviy", ", цвет: голубой"],
+    ["bugun,", "сегодня,"], ["ertaga,", "завтра,"], ["indinga,", "послезавтра,"], ["Do'stingiz havola orqali kirib, birinchi safarini qilsa, sizga ", "Если друг перейдёт по ссылке и совершит первую поездку, вы получите "],
+    ["Do'konimizdan buyurtma berganda kodni ayting va ", "При заказе в нашем магазине назовите код и получите скидку "],
+    ["⚠️ Mashinaga chiqishdan oldin davlat raqamini tekshiring. Ofis: ", "⚠️ Перед посадкой проверьте госномер. Офис: "],
+    [" · Militsiya 102 · Tez yordam 103", " · Милиция 102 · Скорая 103"], [" ishlatiladi. To'liq narx ", ". Полная цена "],
+    [" bonus. Taklif qilganlaringiz: ", " бонус. Приглашено: "], [" · 🪑 oldi o'rindiq", " · 🪑 переднее сиденье"],
+    ["🎁 Bonusingizdan ", "🎁 Из бонуса будет использовано "], ["Jami safarlaringiz: ", "Всего поездок: "], [" (safar qilgani: ", " (совершили поездку: "],
+    [" ta safar qoldi.", " поездок."], [" bonus. Yana ", " бонус. Осталось "], [", siz to'laysiz ", ", вы платите "], ["% chegirma oling.", "%."],
+    ["🛍 Do'kon: ", "🛍 Магазин: "], ["-safarda ", "-я поездка: "], ["⭐ Har ", "⭐ Каждая "], ["Posilka · ", "Посылка · "],
+    ["Haydovchingiz", "Ваш водитель"], [", rangi: ", ", цвет: "], ["-o'rin, ", "-е место, "], ["To'laysiz:", "К оплате:"],
+    ["Bugun ", "Сегодня "], ["Ertaga ", "Завтра "], ["Indinga ", "Послезавтра "], [" so'm", " сум"], [" kishi", " чел."]];
+  // o'yin maydonida faqat shu iboralar (savollar o'zbekcha qoladi)
+  const GQ = [["Qatorni davom ettiring:", "Продолжите ряд:"], ["\nKeyingi raund osonroqdan boshlanadi ⬇️", "\nСледующий раунд начнётся легче ⬇️"],
+    ["\nKeyingi raund qiyinroqdan boshlanadi ⬆️", "\nСледующий раунд начнётся сложнее ⬆️"], ["🏆 Zo'r natija!", "🏆 Отличный результат!"],
+    ["👏 Juda yaxshi!", "👏 Очень хорошо!"], ["💪 Yana urinib ko'ring!", "💪 Попробуйте ещё!"], ["🙂 Yomon emas!", "🙂 Неплохо!"], [" ochko", " очк."]];
+  const rep = (s, L) => { for (const [a, b] of L) if (s.includes(a)) s = s.split(a).join(b); return s; };
+  const tr = s => { const t = s.trim(); if (!t) return s; if (EX[t]) return s.replace(t, EX[t]); return rep(s, PH); };
+  window.__tr = tr;
+  const game = n => { for (let e = n.parentNode; e && e.nodeType === 1; e = e.parentNode) if (e.id === "gq" || (e.id === "go" && e.tagName === "DIV")) return true; return false; };
+  const fix = n => {
+    if (n.nodeType === 3) { const v = n.nodeValue, x = game(n) ? rep(v, GQ) : tr(v); if (x !== v) n.nodeValue = x; return; }
+    if (n.nodeType !== 1 || n.tagName === "SCRIPT" || n.tagName === "STYLE") return;
+    if (n.placeholder) { const x = tr(n.placeholder); if (x !== n.placeholder) n.placeholder = x; }
+    n.childNodes.forEach(fix);
+  };
+  document.documentElement.lang = "ru";
+  fix(document.body);
+  new MutationObserver(ms => ms.forEach(m => { if (m.type === "characterData") fix(m.target); else m.addedNodes.forEach(fix); }))
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
 </script>
 </body>
 </html>
