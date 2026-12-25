@@ -260,3 +260,47 @@ $("close").addEventListener("click",function(){$("sheet").classList.remove("show
 render();
 })();
 </script>
+<!-- REKLAMA KARUSELI (taksi boti 3-versiya). index.html da </body> so'zidan OLDIN qo'ying. -->
+<style>
+#xads{position:relative;height:118px;border-radius:18px;overflow:hidden;margin:10px 12px 12px;display:none}
+#xads .xa{position:absolute;inset:0;padding:14px 18px;display:flex;gap:14px;align-items:center;opacity:0;transform:translateX(40px) scale(.97);transition:opacity .7s,transform .7s;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+#xads .xa.on{opacity:1;transform:none}
+#xads .xe{font-size:44px;animation:xbob 2.4s ease-in-out infinite}
+@keyframes xbob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+#xads .xt{font-size:17px;font-weight:800;color:#fff}
+#xads .xd{font-size:13px;color:rgba(255,255,255,.92);margin-top:3px}
+#xads .xg{position:absolute;top:7px;right:10px;font-size:11px;background:rgba(0,0,0,.28);color:#fff;padding:2px 8px;border-radius:10px}
+#xads .xs{position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);background-size:250% 100%;animation:xsh 3.5s linear infinite;pointer-events:none}
+@keyframes xsh{from{background-position:150% 0}to{background-position:-100% 0}}
+</style>
+<div id="xads"></div>
+<script>
+(function () {
+  try {
+    var h = new URLSearchParams(location.hash.slice(1) || location.search.slice(1)), j = h.get("xa");
+    if (!j) return;
+    var b = atob(j.replace(/-/g, "+").replace(/_/g, "/"));
+    var ads = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, function (c) { return c.charCodeAt(0); })));
+    if (!ads || !ads.length) return;
+    var G = ["linear-gradient(135deg,#ff7a18,#af002d)", "linear-gradient(135deg,#00c6ff,#0072ff)", "linear-gradient(135deg,#f7971e,#ffd200)",
+             "linear-gradient(135deg,#11998e,#38ef7d)", "linear-gradient(135deg,#8e2de2,#4a00e0)", "linear-gradient(135deg,#fc466b,#3f5efb)"];
+    var box = document.getElementById("xads");
+    document.body.insertBefore(box, document.body.firstChild);
+    box.style.display = "block";
+    ads.forEach(function (a, i) {
+      var d = document.createElement("div"); d.className = "xa" + (i ? "" : " on"); d.style.background = G[i % G.length];
+      var e = document.createElement("div"); e.className = "xe"; e.textContent = a.e || "📢";
+      var w = document.createElement("div");
+      var t = document.createElement("div"); t.className = "xt"; t.textContent = a.t || "";
+      var s = document.createElement("div"); s.className = "xd"; s.textContent = a.d || "";
+      var g = document.createElement("span"); g.className = "xg"; g.textContent = "Reklama";
+      w.appendChild(t); w.appendChild(s); d.appendChild(e); d.appendChild(w); d.appendChild(g); box.appendChild(d);
+    });
+    var sh = document.createElement("div"); sh.className = "xs"; box.appendChild(sh);
+    var k = 0, els = box.querySelectorAll(".xa");
+    if (els.length > 1) setInterval(function () { els[k].classList.remove("on"); k = (k + 1) % els.length; els[k].classList.add("on"); }, 4000);
+  } catch (e) {}
+})();
+</script>
+<!-- REKLAMA KARUSELI TUGADI -->
+ 
