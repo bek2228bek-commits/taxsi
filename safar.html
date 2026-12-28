@@ -72,6 +72,10 @@
       <div><span class="mut">To'laysiz:</span> <b id="pr"></b></div>
       <a class="btn ghost" id="call" href="#">📞 Qo'ng'iroq</a>
     </div>
+    <div id="chat" class="hide" style="margin-top:12px">
+      <textarea id="chatt" rows="3" maxlength="1000" placeholder="Haydovchiga xabar (bot orqali, raqamlar yashiriladi)" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:inherit;border-radius:12px;padding:10px;font:inherit"></textarea>
+      <button class="btn" id="chatb" style="margin-top:8px;width:100%">✉️ Haydovchiga yozish</button>
+    </div>
   </div>
 
   <div class="card">
@@ -126,6 +130,22 @@ if (D.dn) {
   $("pl").textContent = D.pl || "";
   $("pr").textContent = money(D.pr) + (D.fr ? " · 🪑 oldi o'rindiq" : "");
   if (D.dp) $("call").href = "tel:" + D.dp.replace(/[^+\d]/g, ""); else $("call").classList.add("hide");
+  if (D.ch) {  // 8-versiya: haydovchi bilan bot orqali yozishish, qo'ng'iroq ofisga
+    $("call").textContent = "📞 Ofis";
+    $("chat").classList.remove("hide");
+    const API = (() => { try { const u = new URL(new URLSearchParams(location.hash.slice(1)).get("api") || ""); return u.protocol === "https:" ? u.origin : ""; } catch (e) { return ""; } })();
+    $("chatb").onclick = async () => {
+      const t = $("chatt").value.trim(); if (!t) return;
+      const data = JSON.stringify({ act: "msg", k: "o", i: D.o, t });
+      if (API && tg && tg.initData && window.fetch) {
+        try {
+          const r = await fetch(API + "/api/pg/send", { method: "POST", headers: { "Content-Type": "application/json", "X-Init-Data": tg.initData }, body: JSON.stringify({ data }) });
+          const j = await r.json(); if (j.ok) { $("chatt").value = ""; $("chatb").textContent = "✅ Yuborildi"; setTimeout(() => $("chatb").textContent = "✉️ Haydovchiga yozish", 2500); return; }
+        } catch (e) {}
+      }
+      if (tg && tg.sendData) tg.sendData(data);
+    };
+  }
 } else { $("drv").classList.add("hide"); }
 $("office").textContent = "⚠️ Mashinaga chiqishdan oldin davlat raqamini tekshiring. Ofis: " + (D.ph || "") +
   " · Militsiya 102 · Tez yordam 103";

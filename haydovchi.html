@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Haydovchi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{--bg:#0b0d12;--card:#161a22;--card2:#1f242e;--line:#2a303c;--txt:#f3f4f6;--mut:#9aa1ad;--gold:#f7c51e;--red:#ff4d4f;--grn:#34c759;--blue:#4da3ff}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .hide{display:none!important}
+  .wrap{max-width:640px;margin:0 auto;padding:12px 14px 40px}
+  .head{display:flex;align-items:center;gap:12px;margin:4px 2px 12px}
+  .ava{width:48px;height:48px;border-radius:50%;background:var(--gold);color:#111;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
+  .head b{display:block;font-size:18px}.head small{color:var(--mut)}
+  .badge{margin-left:auto;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:5px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border-radius:16px;padding:5px;margin-bottom:12px;position:sticky;top:6px;z-index:5}
+  .tab{background:transparent;border:0;border-radius:12px;padding:9px 2px;font-size:13.5px;font-weight:700;color:var(--mut);position:relative}
+  .tab.on{background:var(--card2);color:var(--txt)}
+  .tab i{position:absolute;top:3px;right:6px;background:var(--red);color:#fff;font-style:normal;font-size:11px;border-radius:9px;padding:0 6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+  .card h3{margin:0 0 10px;font-size:15px;color:var(--mut)}
+  .status{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800}
+  .dot{width:14px;height:14px;border-radius:50%;background:var(--mut);flex:none}
+  .dot.on{background:var(--grn);box-shadow:0 0 0 6px rgba(52,199,89,.18)}
+  .mut{color:var(--mut)}.small{font-size:13.5px}
+  .btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-weight:800;font-size:17px;background:var(--gold);color:#111;margin-top:12px}
+  .btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line);font-weight:700}
+  .btn.grn{background:var(--grn);color:#08210f}.btn.red{background:rgba(255,77,79,.14);color:var(--red);border:1px solid rgba(255,77,79,.4)}
+  .btn:disabled{opacity:.45}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .btn{margin-top:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{background:var(--card2);border:1.5px solid transparent;border-radius:12px;padding:8px 11px;font-size:14.5px;font-weight:600}
+  .chip.on{background:var(--gold);color:#111}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{background:var(--card2);border:2px solid transparent;border-radius:14px;padding:12px;font-weight:700}
+  .seg button.on{border-color:var(--gold);background:rgba(247,197,30,.12)}
+  label{display:block;color:var(--mut);font-size:13px;margin:14px 2px 6px}
+  input,textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;font:inherit}
+  .offer{background:var(--card);border:2px solid var(--gold);border-radius:20px;padding:16px;margin-bottom:12px;animation:pop .35s ease}
+  @keyframes pop{from{transform:scale(.97);opacity:.4}to{transform:none;opacity:1}}
+  .offer .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .offer .pr{font-size:22px;font-weight:800;color:var(--gold);white-space:nowrap}
+  .offer .r{font-size:17px;font-weight:800}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tag{background:var(--card2);border-radius:10px;padding:4px 9px;font-size:13px}
+  .timer{color:var(--red);font-weight:700;font-size:13.5px;margin-top:8px}
+  .acc{display:grid;grid-template-columns:1fr 64px;gap:8px;margin-top:12px}
+  .acc .btn{margin:0}
+  .pas{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;align-items:center}
+  .pas:first-of-type{border-top:0}
+  .pas .tx{flex:1;min-width:0}.pas b{display:block}
+  .mini{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+  .big{font-size:28px;font-weight:800}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stat{background:var(--card2);border-radius:14px;padding:10px 12px}.stat small{color:var(--mut);display:block;font-size:12.5px}.stat b{font-size:17px}
+  .bar{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;margin:8px 0}.bar div{height:100%;background:var(--gold)}
+  .bar.red div{background:var(--red)}
+  .warn{background:rgba(255,77,79,.12);border:1px solid rgba(255,77,79,.45);border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:14.5px}
+  .stars{color:var(--gold);letter-spacing:2px}
+  .empty{text-align:center;color:var(--mut);padding:18px 6px}
+  .empty div{font-size:34px;margin-bottom:6px}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+  .mbox{width:100%;max-width:640px;max-height:88vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+  .mbox h3{margin:2px 4px 6px;font-size:18px}
+  .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 16px;z-index:60;max-width:90%;text-align:center}
+  .live{font-size:12px;color:var(--mut);text-align:center;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><div class="ava" id="ava">🚗</div><div><b id="dname">Haydovchi</b><small id="dcar"></small></div><span class="badge" id="dcls"></span></div>
+  <div class="tabs">
+    <button class="tab on" data-p="home">🏠 Asosiy</button><button class="tab" data-p="trip">🚗 Safarim</button>
+    <button class="tab" data-p="money">💳 Hisob</button><button class="tab" data-p="rate">⭐ Baho</button>
+  </div>
+
+  <section id="p_home">
+    <div class="warn hide" id="bad"></div>
+    <div class="card" id="stcard"></div>
+    <div id="offers"></div>
+    <div id="parcels"></div>
+  </section>
+  <section id="p_trip" class="hide"><div id="trip"></div><div id="myparcels"></div></section>
+  <section id="p_money" class="hide"><div id="money"></div></section>
+  <section id="p_rate" class="hide"><div id="rate"></div></section>
+  <div class="live" id="live"></div>
+</div>
+
+<script>
+const tg = window.Telegram ? Telegram.WebApp : null;
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+const H = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
+function dec(s) { try { const b = atob(String(s).replace(/-/g, "+").replace(/_/g, "/")); return JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0)))); } catch (e) { return null; } }
+let J = dec(H.get("j") || "") || {};
+let LOADED = Date.now();
+const API = (() => { try { const u = new URL(H.get("api") || ""); return u.protocol === "https:" ? u.origin : ""; } catch (e) { return ""; } })();
+const LIVE = !!(API && tg && tg.initData && window.fetch);
+const $ = id => document.getElementById(id);
+const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const money = n => (Number(n) || 0).toLocaleString("ru-RU").replace(/[\s,]/g, " ") + " so'm";
+const ROUTE = r => r === "AT" ? "Andijon → Toshkent" : "Toshkent → Andijon";
+const TAR = { E: "🚗 Ekonom", S: "🚘 Standart", K: "🚙 Komfort", B: "💼 Biznes" };
+const SZ = { S: "Kichik", M: "O'rtacha", L: "Katta" };
+const DAYS = ["Bugun", "Ertaga", "Indinga"];
+const DIST = {
+  A: ["Andijon shahri", "Andijon tumani", "Asaka", "Baliqchi", "Bo'z", "Buloqboshi", "Izboskan", "Jalaquduq", "Xo'jaobod",
+      "Qo'rg'ontepa", "Marhamat", "Oltinko'l", "Paxtaobod", "Shahrixon", "Ulug'nor", "Xonobod shahri"],
+  T: ["Bektemir", "Chilonzor", "Mirobod", "Mirzo Ulug'bek", "Olmazor", "Sergeli", "Shayxontohur", "Uchtepa", "Yakkasaroy",
+      "Yashnobod", "Yunusobod", "Yangihayot"] };
+const TIMES = ["05:00", "06:00", "07:00", "08:00", "09:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00", "23:30"];
+
+function toast(t, ms) { const d = mk("div", "toast", t); document.body.append(d); setTimeout(() => d.remove(), ms || 2600); }
+function modal(title, build) {
+  const m = mk("div", "modal"), b = mk("div", "mbox");
+  b.append(mk("h3", "", title)); build(b, () => m.remove());
+  m.onclick = e => { if (e.target === m) m.remove(); }; m.append(b); document.body.append(m);
+}
+function confirmDo(text, fn) {
+  if (tg && tg.showConfirm && tg.platform !== "unknown") { try { return tg.showConfirm(text, ok => { if (ok) fn(); }); } catch (e) {} }
+  if (confirm(text)) fn();
+}
+async function send(obj, okText) {
+  const data = JSON.stringify(obj);
+  if (LIVE) {
+    try {
+      const r = await fetch(API + "/api/pg/send", { method: "POST", headers: { "Content-Type": "application/json", "X-Init-Data": tg.initData }, body: JSON.stringify({ data }) });
+      const j = await r.json();
+      if (j.ok) { toast(okText || "✅ Bajarildi"); setTimeout(load, 700); } else toast("⚠️ " + (j.error || "Xatolik"));
+      return;
+    } catch (e) { if (!tg.sendData) return toast("⚠️ Internet bilan aloqa yo'q"); }
+  }
+  if (tg && tg.sendData) tg.sendData(data); else alert(data);
+}
+async function load() {
+  if (!LIVE) return;
+  try {
+    const r = await fetch(API + "/api/pg/drv", { headers: { "X-Init-Data": tg.initData } });
+    const j = await r.json();
+    if (j.ok && j.j) { J = j.j; LOADED = Date.now(); draw(); $("live").textContent = "🟢 Jonli: " + new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); }
+  } catch (e) { $("live").textContent = "⚠️ Aloqa yo'q, keyinroq yangilanadi"; }
+}
+
+// ---------------- tablar ----------------
+let PAGE = "home";
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  PAGE = t.dataset.p;
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+  ["home", "trip", "money", "rate"].forEach(p => $("p_" + p).classList.toggle("hide", p !== PAGE));
+  window.scrollTo(0, 0);
+});
+
+// ---------------- ketish vaqti (navbat yo'q) ----------------
+function depEditor() {
+  const D = J.dep;
+  const st = { city: D ? (D.r === "AT" ? "A" : "T") : "A", sel: new Set(D ? D.pl : []), day: 0, time: "" };
+  modal("🕓 Ketish vaqtim", (b, close) => {
+    b.append(mk("div", "mut small", "Shu vaqtdan 1 soat oldin va 1 soat keyin ketadigan, siz tanlagan hududdagi yo'lovchilar sizga ko'rsatiladi."));
+    b.append(mk("label", "", "1. Qayerdan ketasiz?"));
+    const seg = mk("div", "seg");
+    [["A", "Andijondan"], ["T", "Toshkentdan"]].forEach(([k, t]) => { const x = mk("button", st.city === k ? "on" : "", t);
+      x.onclick = () => { if (st.city !== k) { st.city = k; st.sel.clear(); } seg.querySelectorAll("button").forEach(y => y.classList.toggle("on", y === x)); drawD(); }; seg.append(x); });
+    b.append(seg, mk("label", "", "2. Qaysi hududlardan yo'lovchi olasiz?"));
+    const dbox = mk("div", "chips"); b.append(dbox);
+    const allb = mk("button", "chip", "✅ Hammasi"); allb.style.marginTop = "8px";
+    allb.onclick = () => { const all = DIST[st.city]; if (st.sel.size === all.length) st.sel.clear(); else all.forEach(n => st.sel.add(n)); drawD(); };
+    b.append(allb);
+    function drawD() { dbox.innerHTML = ""; DIST[st.city].forEach(n => { const c = mk("button", "chip" + (st.sel.has(n) ? " on" : ""), n);
+      c.onclick = () => { st.sel.has(n) ? st.sel.delete(n) : st.sel.add(n); drawD(); }; dbox.append(c); }); upd(); }
+    b.append(mk("label", "", "3. Qaysi kuni?"));
+    const days = mk("div", "chips");
+    DAYS.forEach((d, i) => { const c = mk("button", "chip" + (i === 0 ? " on" : ""), d); c.onclick = () => { st.day = i; days.querySelectorAll("button").forEach(y => y.classList.toggle("on", y === c)); upd(); }; days.append(c); });
+    b.append(days, mk("label", "", "4. Soat nechada?"));
+    const times = mk("div", "chips");
+    TIMES.forEach(t => { const c = mk("button", "chip", t); c.onclick = () => { st.time = t; own.value = t; times.querySelectorAll("button").forEach(y => y.classList.toggle("on", y === c)); upd(); }; times.append(c); });
+    const own = mk("input"); own.type = "time"; own.style.marginTop = "8px"; own.oninput = () => { st.time = own.value; times.querySelectorAll("button").forEach(y => y.classList.toggle("on", y.textContent === own.value)); upd(); };
+    b.append(times, own);
+    const save = mk("button", "btn", "✅ Saqlash va ishga chiqish");
+    function upd() { save.disabled = !st.sel.size || !st.time; save.textContent = !st.sel.size ? "Hududni tanlang" : !st.time ? "Vaqtni tanlang" : "✅ Saqlash: " + DAYS[st.day] + " " + st.time; }
+    save.onclick = () => { close(); send({ act: "d_dep", city: st.city, sel: [...st.sel], day: st.day, time: st.time }, "✅ Ketish vaqtingiz saqlandi"); };
+    b.append(save); drawD();
+  });
+}
+
+// ---------------- chizish ----------------
+function empty(icon, text) { const d = mk("div", "empty"); d.append(mk("div", "", icon), mk("span", "", text)); return d; }
+function drawHome() {
+  const d = J.d || {};
+  $("bad").classList.toggle("hide", !!d.ok || !d.n); $("bad").textContent = d.bad || "";
+  const c = $("stcard"); c.innerHTML = "";
+  const D = J.dep;
+  const st = mk("div", "status"); const dot = mk("span", "dot" + (D ? " on" : ""));
+  st.append(dot, mk("span", "", D ? "Ishdasiz" : "Dam olyapsiz"));
+  c.append(st);
+  if (D) {
+    c.append(mk("div", "big", D.t), mk("div", "", ROUTE(D.r)),
+      mk("div", "mut small", D.a + " dan " + D.b + " gacha ketadigan yo'lovchilar ko'rsatiladi"));
+    const tags = mk("div", "tags"); (D.pl || []).forEach(n => tags.append(mk("span", "tag", "📍 " + n))); c.append(tags);
+    const two = mk("div", "two");
+    const ed = mk("button", "btn sec", "✏️ O'zgartirish"); ed.onclick = depEditor;
+    const off = mk("button", "btn red", "⏸ Dam olaman"); off.onclick = () => confirmDo("Ketish vaqtingiz bekor qilinsinmi? Yangi buyurtmalar ko'rsatilmaydi.", () => send({ act: "d_off" }, "⏸ Dam olyapsiz"));
+    two.append(ed, off); c.append(two);
+  } else {
+    c.append(mk("div", "mut small", "Ketish vaqtingizni belgilang: qaysi tomondan, qaysi hududlardan va soat nechada. Mos yo'lovchilar sizga darhol ko'rsatiladi."));
+    const b = mk("button", "btn", "🟢 Ishga chiqish"); b.disabled = !d.ok; b.onclick = depEditor; c.append(b);
+  }
+  // buyurtmalar
+  const ob = $("offers"); ob.innerHTML = "";
+  const of = J.of || [];
+  const h = mk("h3", "", "🔔 Sizga mos buyurtmalar" + (of.length ? " (" + of.length + ")" : ""));
+  h.style.cssText = "margin:4px 4px 8px;font-size:15px;color:var(--mut)"; ob.append(h);
+  if (!of.length) {
+    const c0 = mk("div", "card");
+    c0.append(empty("🔎", D ? "Hozircha mos yo'lovchi yo'q. Chiqishi bilan shu yerda va Telegramda ko'rasiz." : "Ishga chiqsangiz, mos yo'lovchilar shu yerda chiqadi."));
+    ob.append(c0);
+  }
+  of.forEach(o => {
+    const x = mk("div", "offer"), top = mk("div", "top"), l = mk("div");
+    l.append(mk("div", "r", ROUTE(o.r)), mk("div", "", "📍 " + o.ds), mk("div", "", "📅 " + o.t));
+    top.append(l, mk("div", "pr", money(o.pr))); x.append(top);
+    const tags = mk("div", "tags");
+    tags.append(mk("span", "tag", o.wh ? "🚘 Butun mashina" : "👥 " + o.st + " kishi"), mk("span", "tag", TAR[o.k] || o.k));
+    if (o.fr) tags.append(mk("span", "tag", "🪑 Oldi o'rindiq")); if (o.lg) tags.append(mk("span", "tag", "🧳 Katta yuk"));
+    if (o.n) tags.append(mk("span", "tag", "👤 " + o.n));
+    x.append(tags);
+    const tm = mk("div", "timer"); tm.dataset.m = o.m; x.append(tm);
+    x.append(mk("div", "mut small", "⚡ Bir nechta haydovchiga ko'rsatildi: birinchi qabul qilgan oladi"));
+    const acc = mk("div", "acc");
+    const a = mk("button", "btn grn", "✅ Qabul qilaman"); a.onclick = () => send({ act: "d_acc", i: o.i }, "✅ Qabul qilindi");
+    const r = mk("button", "btn sec", "✕"); r.onclick = () => modal("Nega olmaysiz?", (b, close) => {
+      [["t", "🕓 Vaqt to'g'ri kelmadi"], ["m", "🚗 Mashina band yoki soz emas"], ["b", "✏️ Boshqa sabab"]].forEach(([k, t]) => {
+        const y = mk("button", "btn sec", t); y.onclick = () => { close(); send({ act: "d_rej", i: o.i, why: k }, "Bu buyurtma sizga boshqa ko'rsatilmaydi"); }; b.append(y); });
+    });
+    acc.append(a, r); x.append(acc); ob.append(x);
+  });
+  // posilkalar
+  const pb = $("parcels"); pb.innerHTML = "";
+  (J.pc || []).forEach(p => {
+    const x = mk("div", "card"); x.append(mk("h3", "", "📦 Posilka #" + p.i));
+    const top = mk("div"); top.style.cssText = "display:flex;justify-content:space-between;gap:8px"; const l = mk("div");
+    l.append(mk("b", "", ROUTE(p.r)), mk("div", "", "📅 " + (DAYS[p.dy] || "") + " · " + (SZ[p.z] || p.z)), mk("div", "mut small", "📝 " + p.w));
+    const pr = mk("div", "", money(p.pr)); pr.style.cssText = "font-weight:800;color:var(--gold);font-size:19px;white-space:nowrap";
+    top.append(l, pr);
+    x.append(top, mk("div", "mut small", "Birinchi bosgan haydovchi oladi"));
+    const b = mk("button", "btn", "📦 Olaman"); b.onclick = () => send({ act: "d_pt", i: p.i }, "📦 Posilka sizniki"); x.append(b);
+    pb.append(x);
+  });
+  const nb = (of.length || 0) + (J.pc || []).length;
+  const t0 = document.querySelector('.tab[data-p="home"]'); t0.querySelector("i") && t0.querySelector("i").remove();
+  if (nb) t0.append(mk("i", "", String(nb)));
+}
+function writeTo(kind, id, who) {
+  modal("✉️ " + who + "ga yozish", (b, close) => {
+    b.append(mk("div", "mut small", "Xabar bot orqali boradi. Telefon raqamlari va havolalar yuborilmaydi."));
+    const ta = mk("textarea"); ta.rows = 4; ta.maxLength = 1000; ta.style.marginTop = "10px"; b.append(ta);
+    const q = mk("div", "chips"); q.style.marginTop = "8px";
+    ["Yo'ldaman, 10 daqiqada yetaman", "Yetib keldim, kutyapman", "Manzilni aniqroq yozing", "Biroz kechikaman"].forEach(t => {
+      const c = mk("button", "chip", t); c.onclick = () => { ta.value = t; }; q.append(c); });
+    b.append(q);
+    const s = mk("button", "btn", "📩 Yuborish"); s.onclick = () => { const t = ta.value.trim(); if (!t) return; close(); send({ act: "msg", k: kind, i: id, t }, "✅ Yuborildi"); };
+    b.append(s); setTimeout(() => ta.focus(), 100);
+  });
+}
+const PST = { accepted: "✅ Kutmoqda", ontrip: "🚗 Yo'lda", arrived: "📍 Tasdiq kutilmoqda" };
+function drawTrip() {
+  const box = $("trip"); box.innerHTML = "";
+  const t = J.tr, d = J.d || {};
+  if (!t) { const c = mk("div", "card"); c.append(empty("🛣", "Hozir safaringiz yo'q. Buyurtma qabul qilsangiz, shu yerda ko'rinadi.")); box.append(c); }
+  else {
+    const c = mk("div", "card");
+    c.append(mk("h3", "", "🚗 Safar #" + t.i), mk("div", "big", ROUTE(t.r)), mk("div", "", "📅 " + t.t + " · 👥 " + t.u + "/" + (d.cap || "?") + " o'rin band"));
+    const pl = mk("div"); pl.style.marginTop = "10px";
+    (t.pas || []).forEach(p => {
+      const r = mk("div", "pas"), tx = mk("div", "tx");
+      tx.append(mk("b", "", p.n + " · " + (p.st) + " kishi"), mk("div", "mut small", "📍 " + p.ds + (p.fr ? " · 🪑 oldi" : "") + (p.lg ? " · 🧳 yuk" : "")),
+        mk("div", "small", money(p.pr) + " · " + (PST[p.s] || p.s)));
+      r.append(tx);
+      if (p.b) { const w = mk("button", "mini", "✉️ Yozish"); w.onclick = () => writeTo("o", p.i, "Yo'lovchi"); r.append(w); }
+      pl.append(r);
+    });
+    c.append(pl);
+    if (!t.s) {
+      const go = mk("button", "btn", "🏁 Yo'lga chiqdim"); go.onclick = () => confirmDo("Yo'lga chiqdingizmi? Yo'lovchilarga xabar boradi.", () => send({ act: "d_go" }, "🚗 Safar boshlandi. Yo'lingiz bexatar bo'lsin!")); c.append(go);
+      c.append(mk("div", "mut small", "Joy bo'sh bo'lsa, shu yo'nalishdagi yana yo'lovchilar ko'rsatiladi."));
+    } else {
+      const f = mk("button", "btn grn", "📍 Yetib keldik"); f.onclick = () => confirmDo("Manzilga yetib keldingizmi? Yo'lovchilarga so'rov boradi.", () => send({ act: "d_fin" }, "📍 Yo'lovchilarga so'rov yuborildi")); c.append(f);
+    }
+    box.append(c);
+  }
+  const pb = $("myparcels"); pb.innerHTML = "";
+  (J.pm || []).forEach(p => {
+    const c = mk("div", "card"); c.append(mk("h3", "", "📦 Posilka #" + p.i + " (sizda)"), mk("b", "", ROUTE(p.r) + " · " + (SZ[p.z] || p.z)),
+      mk("div", "mut small", "📝 " + p.w), mk("div", "small", "📥 Qabul qiluvchi: " + p.rc), mk("div", "small", "💰 " + money(p.pr)));
+    const two = mk("div", "two");
+    const w = mk("button", "btn sec", "✉️ Yuboruvchiga"); w.onclick = () => writeTo("p", p.i, "Yuboruvchi");
+    const dn = mk("button", "btn grn", "🏁 Yetkazdim"); dn.onclick = () => confirmDo("Posilkani yetkazdingizmi?", () => send({ act: "d_pd", i: p.i }, "🏁 Rahmat!"));
+    two.append(w, dn); c.append(two); pb.append(c);
+  });
+}
+function drawMoney() {
+  const box = $("money"); box.innerHTML = ""; const m = J.m || {};
+  const c1 = mk("div", "card"); c1.append(mk("h3", "", "💰 Daromadim (yakunlangan safarlar)"));
+  const st = mk("div", "stats");
+  [["d", "📅 Bugun"], ["w", "📆 Shu hafta"], ["m", "🗓 Shu oy"], ["a", "📊 Jami"]].forEach(([k, t]) => {
+    const v = (m.inc || {})[k] || [0, 0]; const s = mk("div", "stat"); s.append(mk("small", "", t), mk("b", "", money(v[1])), mk("small", "", v[0] + " yo'lovchi")); st.append(s); });
+  c1.append(st); box.append(c1);
+  const c2 = mk("div", "card"); c2.append(mk("h3", "", "💳 Komissiya"));
+  c2.append(mk("div", "big", money(m.un)), mk("div", "mut small", "To'lanmagan · " + (m.n || 0) + " ta · yo'lovchidan " + (m.kom || 0) + "%, posilkadan " + (m.kp || 0) + "%"));
+  if (m.q) {
+    const pct = Math.min(100, Math.round((m.un || 0) / m.q * 100));
+    const bar = mk("div", "bar" + (m.ov ? " red" : "")); const f = mk("div"); f.style.width = pct + "%"; bar.append(f);
+    c2.append(bar, mk("div", "small", "Qarz chegarasi: " + money(m.q) + (m.ov ? " — yetdi, yangi buyurtmalar ko'rinmaydi ⛔" : "")));
+  }
+  c2.append(mk("div", "mut small", "Oylik to'lov yo'q. Pulni ofisga topshirasiz" + (J.o ? " (" + J.o + ")" : "") + ", admin «to'ladi» deb belgilaydi."));
+  box.append(c2);
+}
+function drawRate() {
+  const box = $("rate"); box.innerHTML = ""; const ra = J.ra || [0, 0];
+  const c = mk("div", "card"); c.append(mk("h3", "", "⭐ Bahoyingiz"));
+  c.append(mk("div", "big", (ra[0] || "—") + " "), mk("div", "stars", "★".repeat(Math.round(ra[0] || 0)) + "☆".repeat(5 - Math.round(ra[0] || 0))), mk("div", "mut small", ra[1] + " ta baho"));
+  box.append(c);
+  const c2 = mk("div", "card"); c2.append(mk("h3", "", "💬 Oxirgi izohlar"));
+  if (!(J.rc || []).length) c2.append(empty("💬", "Hozircha izoh yo'q"));
+  (J.rc || []).forEach(r => { const x = mk("div", "pas"), tx = mk("div", "tx"); tx.append(mk("span", "stars", "★".repeat(r.s)), mk("div", "small", r.c || "")); x.append(tx); c2.append(x); });
+  box.append(c2);
+}
+function draw() {
+  const d = J.d || {};
+  $("ava").textContent = (d.n || "H").trim()[0] || "🚗";
+  $("dname").textContent = d.n || "Haydovchi";
+  $("dcar").textContent = [d.car, d.col, d.pl].filter(Boolean).join(" · ");
+  $("dcls").textContent = d.kn ? (TAR[d.k] || d.kn) + " · " + d.cap + " o'rin" : "";
+  drawHome(); drawTrip(); drawMoney(); drawRate(); tick();
+}
+function tick() {
+  const gone = (Date.now() - LOADED) / 60000;
+  document.querySelectorAll(".timer").forEach(t => { const left = Math.max(0, Math.round(Number(t.dataset.m) - gone));
+    t.textContent = left > 0 ? "⏱ Javob bering: " + left + " daqiqa ichida" : "⏱ Vaqt tugadi"; });
+}
+draw();
+setInterval(tick, 30000);
+if (LIVE) { load(); setInterval(load, 15000); } else $("live").textContent = "Yangilash uchun botdagi «📱 Haydovchi ilovasi» tugmasini qayta bosing";
+</script>
+</body>
+</html>

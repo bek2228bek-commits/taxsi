@@ -81,6 +81,7 @@
     <label></label><textarea id="ad_d" rows="2" placeholder="Qisqa matn" maxlength="300"></textarea>
     <div style="margin-top:8px;text-align:right"><button class="ok" id="ad_add">➕ Qo'shish</button></div>
   </section>
+  <section id="s_com" class="hide"><h2 class="open">🧾 Komissiyalar <small>to'lanmagan ›</small></h2><div class="lst"></div></section>
   <section id="s_inc"><h2 class="open">💰 Haydovchilar daromadi <small>yakunlangan safarlar ›</small></h2><div class="lst"></div></section>
   <section id="s_find"><h2>🔍 Qidiruv</h2>
     <label>Ism, telefon, haydovchi kodi, davlat raqami, #buyurtma yoki sana (25.12.2026)</label><input id="find" maxlength="60">
@@ -92,7 +93,7 @@
     <div style="margin-top:8px;text-align:right"><button class="ok" id="code_btn">✅ Ishlatildi deb belgilash</button></div>
     <div class="mut" style="margin-top:8px;font-size:12px">Kod borligini tekshirish uchun botga <b>/kod TX-...</b> yozing.</div>
   </section>
-  <section id="s_set" class="wide"><h2>🧩 Qo'shimcha sozlamalar</h2><div id="setf" class="stats" style="margin:0"></div>
+  <section id="s_set" class="wide"><h2>💰 Narx, foiz va sozlamalar</h2><div id="setf" class="stats" style="margin:0"></div>
     <div style="margin-top:8px;text-align:right"><button class="ok" id="set_btn">💾 Sozlamalarni saqlash</button></div></section>
 </div>
 <button class="send" id="send"></button>
@@ -212,6 +213,9 @@ const LISTS = {
   s_sp: { title: "📝 Maxsus so'rovlar", get: () => D.sp, empty: "Yo'q ✅", row: (c, s) => row(c, [(KIND[s.k] || "") + " · #" + s.i, s.t, "👤 " + s.p + " " + s.pp],
     [act("✅ Kelishildi", "ok", { op: "sp_ok", i: s.i }, "sp" + s.i), act("❌", "no", { op: "sp_no", i: s.i }, "sp" + s.i)]) },
   s_ad: { title: "📢 Reklamalar", get: () => D.ad, empty: "Hozircha reklama yo'q", row: (c, a) => row(c, [(a.e || "📢") + " " + a.t + "  · #" + a.i], [act("🗑 O'chirish", "no", { op: "ad_del", i: a.i })]) },
+  s_com: { title: "🧾 To'lanmagan komissiyalar", get: () => D.com, empty: "Qarz yo'q ✅", row: (c, x) => row(c,
+    [x.c + " " + (x.n || "") + " · " + money(x.s) + " so'm", x.k + " ta yo'lovchi/posilka" + (x.ov ? " · ⛔ qarz chegarasiga yetgan" : "")],
+    [act("✅ To'ladi", "ok", { op: "com_pay", i: x.i })]) },
   s_inc: { title: "💰 Haydovchilar daromadi", get: () => (D.inc || {}).top, empty: "Hali haydovchi yo'q", row: (c, t) => {
     const k = (D.inc.top || []).indexOf(t), v = t.v || [0, 0, 0, 0, t.s || 0];
     row(c, [(k + 1) + ". " + t.c + " " + (t.n || "") + " · jami " + (t.t ?? t.n) + " yo'lovchi",
@@ -337,17 +341,21 @@ function renderStats() {
 }
 
 // ---------------- sozlamalar ----------------
-const SETN = { front: "Oldi o'rindiq (+so'm)", promo: "Do'kon chegirmasi (%)", story: "Story mukofoti (so'm)",
+const SETN = { pe: "🚗 Ekonom, 1 kishi (so'm)", ps: "🚘 Standart, 1 kishi (0 = yopiq)", pk: "🚙 Komfort, 1 kishi (so'm)",
+  pb: "💼 Biznes, 1 kishi (0 = yopiq)", kom: "💳 Yo'lovchidan foiz (%)", kompoch: "💳 Posilkadan foiz (%)",
+  qarz: "⛔ Qarz chegarasi (so'm, 0 = cheksiz)", pochs: "📦 Kichik posilka (so'm)", pochm: "📦 O'rtacha posilka (so'm)",
+  pochl: "📦 Katta posilka (so'm)", front: "Oldi o'rindiq (+so'm)", promo: "Do'kon chegirmasi (%)", story: "Story mukofoti (so'm)",
   ref: "Do'st taklifi bonusi (so'm)", loyaln: "Har nechanchi safarda bonus", loyal: "Doimiy mijoz bonusi (so'm)",
   low: "Shikoyatga boradigan baho (≤)", adgap: "Reklama oralig'i (daqiqa)", cancelh: "Kech bekor qilish (soat qolganda)",
   strikes: "Nechta ogohlantirishdan keyin blok taklifi", remind: "Jo'nashdan oldin eslatma (daqiqa)", report: "Ertalabki hisobot soati",
   ig: "Taksi Instagram (@...)", shop: "Do'kon manzili" };
 let setv = {};
+const setKeys = () => Object.keys(SETN).filter(k => D.set && D.set[k] !== undefined);
 function renderSet() {
   if (!D.set) { $("s_set").style.display = "none"; return; }
   $("s_set").style.display = "";
   setv = D.set;
-  Object.keys(SETN).forEach(k => {
+  setKeys().forEach(k => {
     let i = $("set_" + k);
     if (!i) {
       const w = el("div", "stat"); i = el("input"); i.id = "set_" + k; if (!["ig", "shop"].includes(k)) i.inputMode = "numeric";
@@ -358,7 +366,7 @@ function renderSet() {
 }
 $("set_btn").onclick = () => {
   const v = {};
-  Object.keys(SETN).forEach(k => { const x = $("set_" + k).value.trim(); if (String(setv[k] ?? "") !== x) v[k] = x === "" && ["ig", "shop"].includes(k) ? "-" : x; });
+  setKeys().forEach(k => { const x = $("set_" + k).value.trim(); if (String(setv[k] ?? "") !== x) v[k] = x === "" && ["ig", "shop"].includes(k) ? "-" : x; });
   if (!Object.keys(v).length) return;
   if (LIVE) return liveOp({ op: "set", v }, "✅ Sozlamalar saqlandi");
   [...OPS.keys()].forEach(k => { if (OPS.get(k).op === "set") OPS.delete(k); });
@@ -392,6 +400,7 @@ function render() {
   renderStats();
   $("ra").textContent = "o'rtacha " + (D.ra || [0, 0])[0] + " ›";
   $("s_inc").style.display = D.inc ? "" : "none";
+  $("s_com").classList.toggle("hide", !D.com);
   Object.keys(LISTS).forEach(renderList);
   renderSet(); renderMap();
   if (MOD && MOD.kind === "list") openList(MOD.id);
