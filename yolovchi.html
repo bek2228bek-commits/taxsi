@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="taxi-profile" content="tab">
 <title>Taksi A–T</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -21,8 +22,8 @@
   .sheet{position:relative;margin-top:-26px;background:var(--bg);border-radius:24px 24px 0 0;padding:8px 14px 130px;box-shadow:0 -10px 30px rgba(0,0,0,.45);min-height:70vh}
   .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
   .wrap{max-width:620px;margin:0 auto}
-  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border-radius:16px;padding:5px;margin-bottom:12px}
-  .tab{background:transparent;border:0;border-radius:12px;padding:9px 4px;font-size:14px;font-weight:700;color:var(--mut)}
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--card);border-radius:16px;padding:5px;margin-bottom:12px}
+  .tab{background:transparent;border:0;border-radius:12px;padding:7px 2px;font-size:12.5px;font-weight:700;color:var(--mut);line-height:1.25}
   .tab.on{background:var(--card2);color:var(--txt)}
   .rows{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
   .row{display:flex;align-items:center;gap:12px;padding:14px;border:0;background:transparent;width:100%;text-align:left;border-top:1px solid var(--line)}
@@ -104,8 +105,9 @@
   <div class="grab"></div>
   <div class="ads hide" id="ads"></div>
   <div class="tabs" id="tabs">
-    <button class="tab on" data-p="taxi">🚕 Taksi</button><button class="tab" data-p="parcel">📦 Posilka</button>
-    <button class="tab" data-p="special">📝 Maxsus</button><button class="tab" data-p="bonus">🎁 Bonus</button>
+    <button class="tab on" data-p="taxi">🚕<br>Taksi</button><button class="tab" data-p="parcel">📦<br>Posilka</button>
+    <button class="tab" data-p="special">📝<br>Maxsus</button><button class="tab" data-p="bonus">🎁<br>Bonus</button>
+    <button class="tab" data-p="profile">👤<br>Profil</button>
   </div>
 
   <!-- TAKSI -->
@@ -162,6 +164,8 @@
       <div class="opts" style="margin-top:8px"><button class="opt" id="copy">📋 Nusxa olish</button><button class="opt on" id="share">📤 Ulashish</button></div></div>
     <div class="card"><h3>🛍 Shaxsiy chegirma kodlaringiz</h3><div id="codes"></div></div>
   </section>
+  <!-- PROFIL -->
+  <section id="p_profile" class="hide"><div id="profile"></div></section>
 </div></div>
 
 <div class="bar" id="bar"><div class="wrap"><div class="hint hide" id="hint"></div><button class="go" id="go">Buyurtma berish</button></div></div>
@@ -243,7 +247,7 @@ function pickList(title, items, cur, cb, cols) {
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
   PAGE = t.dataset.p;
   document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
-  ["taxi", "parcel", "special", "bonus"].forEach(p => $("p_" + p).classList.toggle("hide", p !== PAGE));
+  ["taxi", "parcel", "special", "bonus", "profile"].forEach(p => $("p_" + p).classList.toggle("hide", p !== PAGE));
   render();
 });
 if (TEL) { $("tabs").classList.add("hide"); $("telbox").classList.remove("hide"); $("pname").oninput = $("pphone").oninput = render; }
@@ -345,6 +349,27 @@ $("share").onclick = () => {
   if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u);
 };
 
+// ---------------- profil ----------------
+function drawProfile() {
+  const box = $("profile"); box.innerHTML = "";
+  const A = tg && tg.TaxiApp, I = (A && A.info) || {};
+  const office = I.office || J.o || "";
+  const c = mk("div", "card"); c.style.marginTop = "0";
+  const nm = I.name || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || "";
+  c.append(mk("h3", "", "👤 Profil"), mk("div", "big", nm || "Yo'lovchi"), mk("div", "mut small", "Yo'lovchi" + (J.ph ? " · raqam botda bor ✅" : "")));
+  box.append(c);
+  const b = mk("div", "card"); b.style.display = "grid"; b.style.gap = "8px";
+  const item = (t, f) => { const x = mk("button", "opt", t); x.style.cssText = "width:100%;text-align:left;padding:14px"; x.onclick = f; b.append(x); };
+  if (I.bot) item("🤖 Telegram botni ochish", () => A.openBot());
+  if (office) item("📞 Ofisga qo'ng'iroq: " + office, () => { if (A) A.callOffice(); else location.href = "tel:" + office.replace(/[^0-9+]/g, ""); });
+  if (A) {
+    item("🔄 Yangilash", () => A.refresh());
+    item("🚪 Chiqish", () => { if (confirm("Ilovadan chiqasizmi? Keyin yana kod bilan kirasiz.")) A.logout(); });
+  }
+  box.append(b);
+  box.append(mk("div", "mut small", "ℹ️ Buyurtma va safar haqidagi xabarlar Telegramdagi botga keladi." + (I.ver ? " Ilova " + I.ver : "")));
+}
+
 // ---------------- reklama ----------------
 let adTimer = null;
 function drawAds() {
@@ -365,7 +390,7 @@ function draw() {
   if (a) { $("active").innerHTML = ""; $("active").append(mk("div", "mut small", T("Faol buyurtmangiz")), mk("b", "", "#" + a.i + " · " + routeName(a.r)),
     mk("div", "", "📍 " + a.ds + " · 📅 " + a.t), mk("div", "", a.s), mk("div", "mut small", "Yangi buyurtma uchun avval shu buyurtma yakunlansin yoki bekor qilinsin (botda «📋 Buyurtmalarim»).")); }
   if (!S.tar || !tars().some(x => x.k === S.tar)) S.tar = tars()[0].k;
-  drawAds(); drawBonus(); render();
+  drawAds(); drawBonus(); drawProfile(); render();
 }
 function render() {
   $("dirtxt").textContent = routeName(S.dir);
@@ -382,7 +407,7 @@ function render() {
   $("pdirtxt").textContent = routeName(PC.dir); $("pdaytxt").textContent = T(DAYS[PC.day]);
   drawSizes();
   const go = $("go"), hint = $("hint"); hint.classList.add("hide");
-  $("bar").classList.toggle("hide", PAGE === "bonus");
+  $("bar").classList.toggle("hide", PAGE === "bonus" || PAGE === "profile");
   if (PAGE === "taxi") {
     const p = price(), b = TEL ? 0 : Math.min(Number((J.x || {}).b) || 0, p);
     $("bonusnote").classList.toggle("hide", !b);

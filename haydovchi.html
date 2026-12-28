@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="taxi-profile" content="tab">
 <title>Haydovchi</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -16,8 +17,8 @@
   .ava{width:48px;height:48px;border-radius:50%;background:var(--gold);color:#111;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
   .head b{display:block;font-size:18px}.head small{color:var(--mut)}
   .badge{margin-left:auto;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:5px 10px;font-size:13px;font-weight:700;white-space:nowrap}
-  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border-radius:16px;padding:5px;margin-bottom:12px;position:sticky;top:6px;z-index:5}
-  .tab{background:transparent;border:0;border-radius:12px;padding:9px 2px;font-size:13.5px;font-weight:700;color:var(--mut);position:relative}
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--card);border-radius:16px;padding:5px;margin-bottom:12px;position:sticky;top:6px;z-index:5}
+  .tab{background:transparent;border:0;border-radius:12px;padding:7px 2px;font-size:12.5px;font-weight:700;color:var(--mut);position:relative;line-height:1.25}
   .tab.on{background:var(--card2);color:var(--txt)}
   .tab i{position:absolute;top:3px;right:6px;background:var(--red);color:#fff;font-style:normal;font-size:11px;border-radius:9px;padding:0 6px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
@@ -73,8 +74,9 @@
 <div class="wrap">
   <div class="head"><div class="ava" id="ava">🚗</div><div><b id="dname">Haydovchi</b><small id="dcar"></small></div><span class="badge" id="dcls"></span></div>
   <div class="tabs">
-    <button class="tab on" data-p="home">🏠 Asosiy</button><button class="tab" data-p="trip">🚗 Safarim</button>
-    <button class="tab" data-p="money">💳 Hisob</button><button class="tab" data-p="rate">⭐ Baho</button>
+    <button class="tab on" data-p="home">🏠<br>Asosiy</button><button class="tab" data-p="trip">🚗<br>Safarim</button>
+    <button class="tab" data-p="money">💳<br>Hisob</button><button class="tab" data-p="rate">⭐<br>Baho</button>
+    <button class="tab" data-p="profile">👤<br>Profil</button>
   </div>
 
   <section id="p_home">
@@ -86,6 +88,7 @@
   <section id="p_trip" class="hide"><div id="trip"></div><div id="myparcels"></div></section>
   <section id="p_money" class="hide"><div id="money"></div></section>
   <section id="p_rate" class="hide"><div id="rate"></div></section>
+  <section id="p_profile" class="hide"><div id="profile"></div></section>
   <div class="live" id="live"></div>
 </div>
 
@@ -148,7 +151,7 @@ let PAGE = "home";
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
   PAGE = t.dataset.p;
   document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
-  ["home", "trip", "money", "rate"].forEach(p => $("p_" + p).classList.toggle("hide", p !== PAGE));
+  ["home", "trip", "money", "rate", "profile"].forEach(p => $("p_" + p).classList.toggle("hide", p !== PAGE));
   window.scrollTo(0, 0);
 });
 
@@ -326,13 +329,33 @@ function drawRate() {
   (J.rc || []).forEach(r => { const x = mk("div", "pas"), tx = mk("div", "tx"); tx.append(mk("span", "stars", "★".repeat(r.s)), mk("div", "small", r.c || "")); x.append(tx); c2.append(x); });
   box.append(c2);
 }
+function drawProfile() {
+  const box = $("profile"); box.innerHTML = "";
+  const A = tg && tg.TaxiApp, I = (A && A.info) || {}, d = J.d || {};
+  const office = I.office || J.o || "";
+  const c = mk("div", "card"); c.append(mk("h3", "", "👤 Profil"), mk("div", "big", d.n || I.name || "Haydovchi"));
+  if (d.c) c.append(mk("div", "", "🆔 " + d.c + (d.kn ? " · " + (TAR[d.k] || d.kn) + ", " + d.cap + " o'rin" : "")));
+  if (d.car || d.pl) c.append(mk("div", "", "🚙 " + [d.car, d.col].filter(Boolean).join(", ") + (d.pl ? " · " + d.pl : "")));
+  box.append(c);
+  const b = mk("div", "card");
+  const item = (t, f, cls) => { const x = mk("button", "btn " + (cls || "sec"), t); x.onclick = f; b.append(x); };
+  if (I.bot) item("🤖 Telegram botni ochish", () => A.openBot());
+  if (office) item("📞 Ofisga qo'ng'iroq: " + office, () => { if (A) A.callOffice(); else location.href = "tel:" + office.replace(/[^0-9+]/g, ""); });
+  if (A) {
+    item("🔄 Yangilash", () => A.refresh());
+    item("🚪 Chiqish", () => confirmDo("Ilovadan chiqasizmi? Keyin yana kod bilan kirasiz.", () => A.logout()), "red");
+  }
+  b.firstChild && (b.firstChild.style.marginTop = "0");
+  box.append(b);
+  box.append(mk("div", "mut small", "ℹ️ Buyurtma va safar haqidagi xabarlar Telegramdagi botga ham keladi." + (I.ver ? " Ilova " + I.ver : "")));
+}
 function draw() {
   const d = J.d || {};
   $("ava").textContent = (d.n || "H").trim()[0] || "🚗";
   $("dname").textContent = d.n || "Haydovchi";
   $("dcar").textContent = [d.car, d.col, d.pl].filter(Boolean).join(" · ");
   $("dcls").textContent = d.kn ? (TAR[d.k] || d.kn) + " · " + d.cap + " o'rin" : "";
-  drawHome(); drawTrip(); drawMoney(); drawRate(); tick();
+  drawHome(); drawTrip(); drawMoney(); drawRate(); drawProfile(); tick();
 }
 function tick() {
   const gone = (Date.now() - LOADED) / 60000;
